@@ -311,3 +311,11 @@ class Setting(Base):
     __tablename__ = "settings"
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
     value: Mapped[str] = mapped_column(Text, default="")
+
+
+class AiUsage(Base):
+    """Сколько запросов к ИИ-помощнику сделал пользователь за день (для дневного лимита)."""
+    __tablename__ = "ai_usage"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    day: Mapped[str] = mapped_column(String(10), primary_key=True)  # ГГГГ-ММ-ДД
+    count: Mapped[int] = mapped_column(Integer, default=0)

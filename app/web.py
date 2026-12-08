@@ -33,6 +33,7 @@ def flash(request: Request, msg: str, kind: str = "ok") -> None:
 def render(request: Request, name: str, status_code: int = 200, **ctx):
     ctx.setdefault("user", getattr(request.state, "user", None))
     ctx.setdefault("has_practice", getattr(request.state, "has_practice", False))
+    ctx.setdefault("ai_on", getattr(request.state, "ai_on", False))
     ctx["csrf"] = csrf_token(request)
     ctx["flashes"] = request.session.pop("flash", [])
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)

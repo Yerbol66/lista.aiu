@@ -26,6 +26,7 @@
     </ul>
     {% if it.question.solution %}<details class="solution"><summary>Разбор решения</summary><div class="qtext" style="font-size:15px">{{ it.question.solution }}</div></details>{% endif %}
     {% endif %}
+    {% if ai_on %}{% set ai_kind, ai_id, ai_hint = 'attempt', it.id, false %}{% include "_ai_chat.html" %}{% endif %}
   </div>
 {% endfor %}
 </div>

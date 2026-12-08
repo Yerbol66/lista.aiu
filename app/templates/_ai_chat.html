@@ -1,0 +1,26 @@
+{# Окно «Спросить ИИ» для одного задания. Ожидает: ai_kind ('practice' | 'attempt' | 'question'), ai_id,
+   ai_hint (true — ученик ещё не ответил: ИИ даёт только подсказки). Скрипт — static/ai.js. #}
+<details class="ai-chat noprint" data-kind="{{ ai_kind }}" data-id="{{ ai_id }}" {{ 'open' if ai_open }}>
+  <summary>🤖 {{ 'Подсказка от ИИ' if ai_hint else 'Спросить ИИ об этом задании' }}</summary>
+  <div class="ai-quick">
+    {% if ai_kind == 'question' %}
+      <button type="button" class="sm sec" data-q="Проверь задание: верен ли ключ, нет ли второго подходящего варианта, корректно ли условие?">Проверить ключ</button>
+      <button type="button" class="sm sec" data-q="Реши задание подробно по шагам.">Решить по шагам</button>
+      <button type="button" class="sm sec" data-q="Предложи 2 похожих задания того же уровня в формате банка LISTA.">Похожие задания</button>
+    {% elif ai_hint %}
+      <button type="button" class="sm sec" data-q="С чего начать решение?">С чего начать?</button>
+      <button type="button" class="sm sec" data-q="Какую формулу или правило здесь применить?">Какая формула?</button>
+      <button type="button" class="sm sec" data-q="Объясни условие простыми словами.">Объясни условие</button>
+    {% else %}
+      <button type="button" class="sm sec" data-q="Объясни решение по шагам.">Объясни решение</button>
+      <button type="button" class="sm sec" data-q="Где моя ошибка и как её избежать?">Где моя ошибка?</button>
+      <button type="button" class="sm sec" data-q="Дай похожую задачу для самопроверки (без ответа).">Похожая задача</button>
+    {% endif %}
+  </div>
+  <div class="ai-log" aria-live="polite"></div>
+  <div class="ai-form">
+    <textarea rows="2" maxlength="800" placeholder="{{ 'Спросите, что непонятно — ИИ подскажет, но ответ не назовёт' if ai_hint else 'Ваш вопрос по заданию' }}"></textarea>
+    <button type="button" class="ai-send">Спросить</button>
+  </div>
+  <div class="small muted">ИИ может ошибаться — проверяйте выводы.{% if ai_hint %} Подсказки не влияют на баллы.{% endif %}</div>
+</details>

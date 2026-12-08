@@ -27,6 +27,7 @@
     {% endif %}
   </div>
 </form>
+{% if ai_on %}{% set ai_kind, ai_id, ai_hint = 'practice', pi.id, not answered %}<div class="card">{% include "_ai_chat.html" %}</div>{% endif %}
 {% endblock %}
 {% block scripts %}
 <script>

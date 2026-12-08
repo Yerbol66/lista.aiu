@@ -46,6 +46,8 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User:
     request.state.user = user
     from .progress import practice_banks  # для пункта меню «Тренажёр»
     request.state.has_practice = bool(practice_banks(db, user)) if not user.is_teacher else False
+    from . import ai  # показывать ли кнопку «Спросить ИИ»
+    request.state.ai_on = ai.enabled(db) if user.is_teacher else ai.students_enabled(db)
     return user
 
 

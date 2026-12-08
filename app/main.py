@@ -14,7 +14,7 @@ from .migrate import migrate
 from . import settings_store as ST
 import re
 from .models import User
-from .routers import admin, practice, student
+from .routers import admin, ai as ai_router, practice, student
 from .security import AuthRedirect, check_csrf, current_user, hash_password, verify_password
 from .web import flash, redirect, render
 
@@ -43,6 +43,7 @@ app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="stat
 app.include_router(admin.router)
 app.include_router(student.router)
 app.include_router(practice.router)
+app.include_router(ai_router.router)
 
 
 @app.exception_handler(AuthRedirect)

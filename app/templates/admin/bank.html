@@ -2,6 +2,7 @@
 {% block content %}
 <div class="row"><h1 style="margin:0">{{ bank.title }}</h1>
   <div class="right row">
+    <a class="btn sec" href="/admin/banks/{{ bank.id }}/ai{{ '?topic=' ~ (topic|urlencode) if topic is defined and topic and topic != '__all__' else '' }}">🤖 Сгенерировать с ИИ</a>
     <a class="btn" href="/admin/tests/new?bank={{ bank.id }}">Создать тест по банку</a>
     <a class="btn sec" href="/admin/banks/{{ bank.id }}/export.txt">Выгрузить .txt</a>
   </div></div>

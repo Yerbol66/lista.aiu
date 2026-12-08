@@ -121,3 +121,16 @@ tr.viol td{background:#fff6f5}
   th,td{padding:7px 7px}
   .btn.big,button.big{padding:11px 16px}
 }
+
+/* ИИ-помощник */
+.ai-chat { margin-top: 14px; border: 1px solid #cfd9e6; border-radius: 10px; background: #f8fbff; padding: 10px 14px; }
+.ai-chat > summary { cursor: pointer; font-weight: 600; color: #1f4e79; }
+.ai-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
+.ai-log { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.ai-msg { padding: 8px 12px; border-radius: 10px; max-width: 92%; line-height: 1.5; }
+.ai-msg.me { align-self: flex-end; background: #1f4e79; color: #fff; }
+.ai-msg.bot { align-self: flex-start; background: #fff; border: 1px solid #dde5ee; }
+.ai-msg.wait { color: #6b7785; font-style: italic; }
+.ai-msg.err { border-color: #e7b4b4; background: #fdf1f1; color: #8a1f1f; }
+.ai-form { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 6px; }
+.ai-form textarea { flex: 1; min-height: 44px; }
