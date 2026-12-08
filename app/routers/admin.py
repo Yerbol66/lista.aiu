@@ -694,15 +694,8 @@ def progress_student(uid: int, request: Request, me: User = Depends(teacher_requ
 @router.get("/settings", response_class=HTMLResponse)
 def settings_page(request: Request, db: Session = Depends(get_db)):
     from .. import settings_store as ST
-    from .. import ai as AI
-    cfg = AI.config(db)
-    aiset = {"key_masked": AI.mask_key(cfg["key"]), "key_from_env": cfg["key_from_env"],
-             "model_set": ST.get(db, "ai_model"), "base_set": ST.get(db, "ai_base_url"),
-             "default_model": AI.DEFAULT_MODEL, "default_base": AI.DEFAULT_BASE_URL,
-             "students": ST.get(db, "ai_students"), "hints": ST.get(db, "ai_hints"),
-             "limit": ST.get(db, "ai_daily_limit")}
     return render(request, "admin/settings.html", reg_open=ST.get(db, "reg_open"), reg_code=ST.get(db, "reg_code"),
-                  reg_group=ST.get(db, "reg_group"), ai=aiset)
+                  reg_group=ST.get(db, "reg_group"))
 
 
 @router.post("/settings")

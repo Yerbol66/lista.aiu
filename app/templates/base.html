@@ -41,23 +41,12 @@
 <script src="/static/katex/katex.min.js"></script>
 <script src="/static/katex/contrib/auto-render.min.js"></script>
 <script>
-// Любая ошибка KaTeX (не только ParseError) превращается в ParseError: формула остаётся текстом,
-// а не прерывает отрисовку остальных формул на странице (напр., сырые шаблоны задач с параметрами).
-if (window.katex && !katex._safe) {
-  var _kr = katex.render;
-  katex.render = function (t, el, o) {
-    try { return _kr(t, el, o); }
-    catch (e) { throw (e instanceof katex.ParseError) ? e : new katex.ParseError(String(e && e.message || e)); }
-  };
-  katex._safe = true;
-}
 window.renderMath = function (el) {
   if (window.renderMathInElement && el) renderMathInElement(el, {
     delimiters: [{left: "$$", right: "$$", display: true}, {left: "\\[", right: "\\]", display: true},
                  {left: "$", right: "$", display: false}, {left: "\\(", right: "\\)", display: false}],
     ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option", "input"],
-    throwOnError: false,
-    errorCallback: function () {}  // неразобранная формула остаётся текстом, без шума в консоли
+    throwOnError: false
   });
 };
 document.addEventListener("DOMContentLoaded", function () {
@@ -67,7 +56,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 </script>
-{% if ai_on %}<script src="/static/ai.js"></script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

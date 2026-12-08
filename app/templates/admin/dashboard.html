@@ -29,7 +29,7 @@
   <tr><th>Студент</th><th>Группа</th><th>Тест</th><th>Начало</th><th class="num">Отвечено</th><th>Осталось</th><th>Контроль</th><th>IP</th><th></th></tr>
   {% for a in live %}{% set s = seconds_left(a) %}{% set pend = pending(a) %}
   <tr class="{{ 'viol' if a.violations or pend }}"><td><a href="/admin/attempts/{{ a.id }}">{{ a.user.full_name }}</a></td><td>{{ a.user.group_name }}</td><td>{{ a.test.title }}</td>
-    <td>{{ a.started_at|dt("%H:%M") }}</td><td class="num">{{ a.answered }}/{{ a.items|length }}</td>
+    <td>{{ a.started_at|dt("%H:%M") }}</td><td class="num">{{ a.answered }}/{{ a.total }}</td>
     <td>{{ ((s // 60) ~ ' мин') if s is not none else '—' }}</td>
     <td>{% if not a.test.proctored %}<span class="muted small">—</span>
         {% elif a.violations %}<a href="/admin/attempts/{{ a.id }}" class="badge err">⚠ {{ a.violations }}</a>

@@ -36,7 +36,7 @@
     {% if a.status == 'finished' %}
       <td class="num">{{ a.score }}/{{ a.total }}</td><td class="num">{{ a.percent }}</td><td><span class="grade {{ g[0] }}">{{ g[0] }}</span></td>
     {% else %}
-      <td class="num">{{ a.answered }}/{{ a.items|length }}</td><td colspan="2"><span class="badge warn">идёт</span></td>
+      <td class="num">{{ a.answered }}/{{ a.total }}</td><td colspan="2"><span class="badge warn">идёт</span></td>
     {% endif %}
     {% if test.proctored %}<td>{% if a.violations %}<a href="/admin/attempts/{{ a.id }}" class="badge err">⚠ {{ a.violations }}</a>{% else %}<span class="badge ok">0</span>{% endif %}</td>{% endif %}
     <td class="noprint" style="white-space:nowrap">

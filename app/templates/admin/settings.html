@@ -19,37 +19,4 @@
   <p><button>Сохранить</button></p>
   {% if reg_open %}<p class="small">Ссылка для учеников: <code>{{ request.base_url }}register</code></p>{% endif %}
 </form>
-
-<form method="post" action="/admin/settings/ai" class="card" style="max-width:760px" id="ai">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <h3>🤖 ИИ-помощник (DeepSeek)</h3>
-  <p class="small muted">Отвечает на вопросы по заданиям и составляет новые задания по теме и уровню сложности.
-    Нужен интернет на компьютере с LISTA и API-ключ: <b>platform.deepseek.com</b> → API keys → Create new API key
-    (оплата — по факту запросов, пополняется там же).</p>
-  <label>API-ключ</label>
-  {% if ai.key_from_env %}
-    <div class="flash ok" style="margin:0">Ключ задан переменной окружения LISTA_AI_API_KEY ({{ ai.key_masked }}) — поле ниже не используется.</div>
-  {% else %}
-    <input type="password" name="ai_key" autocomplete="off" placeholder="{{ 'сохранён: ' ~ ai.key_masked ~ ' — введите новый, чтобы заменить' if ai.key_masked else 'sk-…' }}">
-    {% if ai.key_masked %}<label class="inline small"><input type="checkbox" name="ai_key_clear" value="1"> удалить сохранённый ключ</label>{% endif %}
-    <div class="small muted">Ключ хранится в базе (папка data/), в браузер и в репозиторий не попадает.</div>
-  {% endif %}
-  <div class="grid g2">
-    <div><label>Модель</label><input type="text" name="ai_model" value="{{ ai.model_set }}" placeholder="{{ ai.default_model }}">
-      <div class="small muted">Пусто — {{ ai.default_model }}. Список доступных покажет «Проверить подключение».</div></div>
-    <div><label>Адрес API</label><input type="text" name="ai_base_url" value="{{ ai.base_set }}" placeholder="{{ ai.default_base }}">
-      <div class="small muted">Пусто — DeepSeek. Подойдёт любой OpenAI-совместимый сервис.</div></div>
-  </div>
-  <h3 style="margin-top:18px">Для учеников</h3>
-  <label class="inline"><input type="checkbox" name="ai_students" value="1" {{ 'checked' if ai.students }}> помощник доступен ученикам</label>
-  <div class="small muted" style="margin:2px 0 8px 24px">В тренажёре и в разборе после теста. Во время теста помощник всегда выключен.</div>
-  <label class="inline"><input type="checkbox" name="ai_hints" value="1" {{ 'checked' if ai.hints }}> подсказки в тренажёре до ответа</label>
-  <div class="small muted" style="margin:2px 0 8px 24px">ИИ подсказывает ход решения, но не называет ответ. Без галочки — только после ответа.</div>
-  <div style="max-width:260px"><label>Вопросов к ИИ в день на ученика</label>
-    <input type="number" name="ai_daily_limit" min="0" value="{{ ai.limit }}"><div class="small muted">0 — без ограничения.</div></div>
-  <p class="small muted">В DeepSeek отправляются только текст задания и вопрос ученика — без ФИО и логина.
-    Серверы DeepSeek находятся за рубежом; при необходимости согласуйте использование с администрацией.</p>
-  <p class="row"><button name="action" value="save">Сохранить</button>
-    <button name="action" value="test" class="sec" onclick="this.textContent='Проверяю…'">Сохранить и проверить подключение</button></p>
-</form>
 {% endblock %}

@@ -15,7 +15,6 @@
   {% endif %}
 </div>
 {% endif %}
-{% if ai_on %}{% set ai_kind, ai_id, ai_hint = 'question', q.id, false %}<div class="card">{% include "_ai_chat.html" %}</div>{% endif %}
 <form method="post" action="/admin/questions/{{ q.id }}/source" class="card">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <h3>Редактирование в формате банка</h3>

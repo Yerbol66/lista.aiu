@@ -13,7 +13,7 @@
       {% if att.status == 'finished' %}
         <div class="big-result">{{ att.percent }}%</div>
         <div>{{ att.score }}/{{ att.total }} · <span class="grade {{ g[0] }}">{{ g[0] }}</span></div>
-      {% else %}<span class="badge warn">в процессе: {{ att.answered }}/{{ att.items|length }}</span>{% endif %}
+      {% else %}<span class="badge warn">в процессе: {{ att.answered }}/{{ att.total }}</span>{% endif %}
     </div>
   </div>
 </div>
