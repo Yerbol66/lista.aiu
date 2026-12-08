@@ -1,0 +1,51 @@
+{# Задание любого типа. Ожидает: v — данные задания (items.build_view), mode — 'answer' | 'feedback'.
+   В режиме 'answer' поля ввода активны (name="opt" / name="m_<k>"), в 'feedback' — показ правильного ответа и разбора. #}
+{% set fb = mode == 'feedback' %}
+{% if v.context %}<div class="ctx">{{ v.context }}</div>{% endif %}
+<div class="qtext">{{ v.text }}</div>
+{% if v.type == 'multi' %}<div class="small muted" style="margin-top:6px">Выберите все правильные ответы (их может быть несколько).</div>
+{% elif v.type == 'match' %}<div class="small muted" style="margin-top:6px">Для каждого пункта слева выберите соответствие справа.</div>{% endif %}
+
+{% if v.type == 'match' %}
+  <div class="match">
+    <div class="match-l">
+    {% for l in v.lefts %}
+      <div class="mrow {{ ('ok' if l.ok else 'bad') if fb }}">
+        <span class="mnum">{{ loop.index }}</span><span class="mtext">{{ l.t }}</span>
+        {% if fb %}
+          <span class="mans">{{ l.chosen_label or '—' }}{% if not l.ok %} <span class="small">(верно: {{ l.right_label }})</span>{% endif %}</span>
+        {% else %}
+          <select name="m_{{ l.k }}" class="msel">
+            <option value="">—</option>
+            {% for r in v.rights %}<option value="{{ r.k }}" {{ 'selected' if l.chosen == r.k }}>{{ r.label }}</option>{% endfor %}
+          </select>
+        {% endif %}
+      </div>
+    {% endfor %}
+    </div>
+    <div class="match-r">
+    {% for r in v.rights %}<div class="mright"><b>{{ r.label }}</b> <span>{{ r.t }}</span></div>{% endfor %}
+    </div>
+  </div>
+{% else %}
+  <ul class="opts">
+  {% for o in v.options %}
+    {% set cls = '' %}
+    {% if fb %}{% set cls = 'locked ' ~ ('right' if o.c else ('wrong' if o.sel else '')) %}{% endif %}
+    <li><label class="opt {{ cls }}">
+      <input type="{{ 'checkbox' if v.type == 'multi' else 'radio' }}" name="opt" value="{{ o.k }}" {{ 'checked' if o.sel }} {{ 'disabled' if fb }}>
+      <span class="letter">{{ o.letter }}</span><span>{{ o.t }}{% if fb and o.sel %} <i class="muted small">— выбрано</i>{% endif %}</span>
+    </label></li>
+  {% endfor %}
+  </ul>
+{% endif %}
+
+{% if fb %}
+  <p class="flash {{ 'ok' if v.points == v.max_points else ('warn' if v.points else 'err') }}" style="margin:14px 0 0">
+    {% if not v.answered %}Ответа нет — 0 из {{ v.max_points }}.
+    {% elif v.points == v.max_points %}Верно! {{ v.points }} из {{ v.max_points }}.
+    {% elif v.points %}Почти: одна ошибка — {{ v.points }} из {{ v.max_points }}.
+    {% else %}Неверно — 0 из {{ v.max_points }}.{% endif %}
+  </p>
+  {% if v.solution %}<details class="solution" open><summary>Разбор решения</summary><div class="qtext" style="font-size:15px">{{ v.solution }}</div></details>{% endif %}
+{% endif %}

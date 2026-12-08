@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Студенты и пользователи</h1>
+<div class="grid g2">
+  <div class="card">
+    <h3>Добавить списком</h3>
+    <form method="post" action="/admin/users/import">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <textarea name="lines" class="code" style="min-height:160px" required placeholder="Каждый студент с новой строки:
+Иванов Иван Иванович
+Сейткали Айгерим;DS-2401
+Петров Пётр;DS-2401;petrov;secret12"></textarea>
+      <label>Группа (если не указана в строке)</label><input type="text" name="default_group" placeholder="Напр.: DS-2401">
+      <p><button>Добавить</button></p>
+    </form>
+    <p class="muted small">Можно вставить столбцы прямо из Excel (через табуляцию): ФИО, группа, логин, пароль.
+      Пустые логин/пароль сгенерируются; после добавления откроется лист с карточками для печати.</p>
+  </div>
+  <div class="card">
+    <h3>Добавить одного</h3>
+    <form method="post" action="/admin/users">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>ФИО</label><input type="text" name="full_name" required>
+      <div class="grid g2">
+        <div><label>Группа</label><input type="text" name="group_name" list="groups"></div>
+        <div><label>Роль</label><select name="role"><option value="student">студент</option><option value="teacher">преподаватель</option></select></div>
+        <div><label>Логин</label><input type="text" name="login" placeholder="авто"></div>
+        <div><label>Пароль</label><input type="text" name="password" placeholder="авто"></div>
+      </div>
+      <p><button>Создать</button></p>
+    </form>
+    <datalist id="groups">{% for g in groups %}<option value="{{ g }}">{% endfor %}</datalist>
+    {% if groups %}
+    <h3 style="margin-top:18px">Новые пароли группе</h3>
+    <form method="post" action="/admin/users/reset-group" class="row" data-confirm="Сгенерировать новые пароли всей группе? Старые перестанут работать.">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <select name="group" style="width:180px">{% for g in groups %}<option>{{ g }}</option>{% endfor %}</select>
+      <button class="sec">Сбросить и напечатать</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<form method="get" class="row" style="margin:18px 0 10px">
+  <h2 style="margin:0">Список <span class="muted">({{ users|length }})</span></h2>
+  <select name="group" class="right" style="width:200px" onchange="this.form.submit()">
+    <option value="">Все группы</option>{% for g in groups %}<option {{ 'selected' if g == group }}>{{ g }}</option>{% endfor %}
+  </select>
+</form>
+<div class="tablewrap"><table>
+  <tr><th>ФИО</th><th>Группа</th><th>Логин</th><th>Роль</th><th class="num">Попыток</th><th></th></tr>
+  {% for u in users %}
+  <tr style="{{ 'opacity:.5' if not u.is_active }}">
+    <td><details><summary style="font-weight:400">{{ u.full_name }}</summary>
+      <form method="post" action="/admin/users/{{ u.id }}/edit" class="row" style="margin-top:6px">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="text" name="full_name" value="{{ u.full_name }}" style="width:220px">
+        <input type="text" name="group_name" value="{{ u.group_name }}" style="width:110px" list="groups">
+        <button class="sm">ок</button></form></details></td>
+    <td>{{ u.group_name }}</td><td><code>{{ u.login }}</code></td>
+    <td>{{ 'преподаватель' if u.is_teacher else 'студент' }}{% if not u.is_active %} <span class="badge err">заблокирован</span>{% endif %}</td>
+    <td class="num">{{ u.attempts|length }}</td>
+    <td style="white-space:nowrap">
+      <form class="inline" method="post" action="/admin/users/{{ u.id }}/reset" data-confirm="Сгенерировать новый пароль для {{ u.full_name }}?">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm sec">новый пароль</button></form>
+      {% if u.id != user.id %}
+      <form class="inline" method="post" action="/admin/users/{{ u.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="sm sec">{{ 'блок.' if u.is_active else 'разблок.' }}</button></form>
+      <form class="inline" method="post" action="/admin/users/{{ u.id }}/delete" data-confirm="Удалить {{ u.full_name }} вместе со всеми результатами?">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm danger">удалить</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

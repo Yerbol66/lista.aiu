@@ -1,0 +1,7 @@
+id="attempt-page" class="{{ 'nocopy' if att.test.block_copy }}"
+data-aid="{{ att.id }}" data-pos="{{ pos|default(0) }}" data-csrf="{{ csrf }}"
+data-seconds-left="{{ '' if seconds_left is none else seconds_left }}"
+data-proctor="{{ att.test.proctor_mode }}" data-limit="{{ att.test.proctor_limit }}"
+data-fullscreen="{{ '1' if att.test.require_fullscreen else '0' }}" data-nocopy="{{ '1' if att.test.block_copy else '0' }}"
+data-sequential="{{ '1' if att.test.sequential else '0' }}"
+data-q-seconds-left="{{ '' if q_seconds_left is not defined or q_seconds_left is none else q_seconds_left }}"

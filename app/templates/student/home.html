@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Мои тесты</h1>
+{% if not rows %}
+  <div class="card muted">Сейчас нет открытых тестов. Когда преподаватель откроет тест, он появится здесь — обновите страницу.</div>
+{% endif %}
+<div class="grid g2">
+{% for r in rows %}{% set t = r.test %}
+  <div class="card">
+    <div class="row">
+      <h3 style="margin:0">{{ t.title }}</h3>
+      <span class="badge {{ 'blue' if t.is_training else 'warn' }} right">{{ 'Обучение' if t.is_training else 'Контроль' }}</span>
+    </div>
+    <p class="muted small" style="margin:6px 0 10px">
+      {{ t.bank.title }}{% if t.topic %} · {{ t.topic }}{% endif %}<br>
+      {% if t.is_ent %}Пробное ЕНТ: 40 заданий, 50 баллов{% else %}Вопросов: {{ [t.num_questions, r.pool]|min }}{% endif %}
+      · Время: {{ (t.time_limit ~ ' мин') if t.time_limit else 'без ограничения' }}
+      · Попыток: {{ r.used }}{% if t.max_attempts %} из {{ t.max_attempts }}{% else %} (без ограничения){% endif %}
+      {% if t.question_time %}<br>На каждый вопрос: {{ t.question_time }} с, без возврата к прошлым вопросам{% elif t.no_backtrack %}<br>Без возврата к прошлым вопросам{% endif %}
+    </p>
+    {% if t.proctored %}<p class="small" style="margin:0 0 8px">🔒 Ведётся контроль: переход в другие окна и вкладки фиксируется{% if t.require_fullscreen %}; тест проходит в полноэкранном режиме{% endif %}{% if t.proctor_mode == 'finish' %}; после {{ t.proctor_limit }} нарушений тест завершается автоматически{% endif %}.</p>{% endif %}
+    {% if r.best %}{% set g = letter(r.best.percent) %}
+      <p class="small">Лучший результат: <b>{{ r.best.score }}/{{ r.best.total }}</b>{{ ' баллов' if t.is_ent }} ({{ r.best.percent }}%)
+        <span class="grade {{ g[0] }}">{{ g[0] }}</span></p>
+    {% endif %}
+    {% if r.open %}
+      <form method="post" action="/tests/{{ t.id }}/start"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <button>Продолжить попытку</button> <span class="muted small">отвечено {{ r.open.answered }} из {{ r.open.total }}</span></form>
+    {% elif r.problem %}
+      <p class="muted small">{{ r.problem }}</p>
+    {% elif r.seb %}
+      <p class="small" style="color:var(--err)">{{ r.seb }} Откройте файл конфигурации, который выдал преподаватель.</p>
+    {% else %}
+      <form method="post" action="/tests/{{ t.id }}/start" class="row"
+            data-confirm="{{ 'Начать тест? Таймер запустится сразу.' if t.time_limit else 'Начать тест?' }}{{ ' Во время теста не переключайтесь на другие окна — это фиксируется.' if t.proctored }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% if t.access_code %}<input type="text" name="code" placeholder="Код доступа" style="width:150px" required autocomplete="off">{% endif %}
+        <button>{{ 'Начать тренировку' if t.is_training else 'Начать тест' }}</button>
+      </form>
+    {% endif %}
+  </div>
+{% endfor %}
+</div>
+
+{% if history %}
+<h2>История</h2>
+<div class="tablewrap"><table>
+  <tr><th>Тест</th><th>Дата</th><th>Длительность</th><th class="num">Результат</th><th>Оценка</th><th></th></tr>
+  {% for a in history %}{% set g = letter(a.percent) %}
+  <tr><td>{{ a.test.title }}</td><td>{{ a.finished_at|dt }}</td><td>{{ a|dur }}</td>
+    <td class="num">{{ a.score }}/{{ a.total }} ({{ a.percent }}%)</td>
+    <td><span class="grade {{ g[0] }}">{{ g[0] }}</span></td>
+    <td><a href="/attempt/{{ a.id }}/result">подробнее</a></td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

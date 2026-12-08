@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrap">
+  <div class="card">
+    <h1>Вход в систему</h1>
+    <p class="muted small">Local Information System for Training and Assessment</p>
+    <form method="post" action="/login">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Логин</label><input type="text" name="login" autofocus autocomplete="username" autocapitalize="none" required>
+      <label>Пароль</label><input type="password" name="password" autocomplete="current-password" required>
+      <p><button class="big" style="width:100%">Войти</button></p>
+    </form>
+    {% if reg_open %}<p class="small">Нет аккаунта? <a href="/register"><b>Зарегистрироваться</b></a></p>
+    {% else %}<p class="muted small">Логин и пароль выдаёт преподаватель.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

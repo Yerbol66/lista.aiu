@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="noprint"><a href="/admin/tests">← Тесты</a></p>
+<div class="row"><h1 style="margin:0">Результаты: {{ test.title }}</h1>
+  <div class="right row noprint">
+    <a class="btn" href="/admin/tests/{{ test.id }}/results.xlsx?group={{ group|urlencode }}">Excel</a>
+    <button class="sec" onclick="print()">Печать</button>
+    <a class="btn sec" href="/admin/tests/{{ test.id }}/edit">Настройки</a>
+  </div></div>
+<p class="muted">{{ test.bank.title }}{% if test.topic %} · {{ test.topic }}{% endif %} · {{ 'обучение' if test.is_training else 'контроль' }}
+  · {{ test.num_questions }} вопр.{% if test.time_limit %} · {{ test.time_limit }} мин{% endif %}</p>
+
+<form method="get" class="row noprint" style="margin-bottom:12px">
+  <select name="group" style="width:200px" onchange="this.form.submit()">
+    <option value="">Все группы</option>
+    {% for g in groups %}<option {{ 'selected' if g == group }}>{{ g }}</option>{% endfor %}
+  </select>
+  <label class="inline"><input type="checkbox" name="best" value="1" {{ 'checked' if best }} onchange="this.form.submit()"> только лучшая попытка студента</label>
+</form>
+
+<div class="grid g6" style="margin-bottom:14px">
+  <div class="stat"><b>{{ summary.count }}</b><span>завершено</span></div>
+  <div class="stat"><b>{{ summary.avg }}%</b><span>средний результат</span></div>
+  <div class="stat"><b>{{ summary.passed }}</b><span>набрали ≥ 50%</span></div>
+  <div class="stat" style="grid-column:span 3"><span>Распределение оценок</span>
+    <div class="row small" style="margin-top:6px">{% for l, n in summary.letters %}<span><span class="grade {{ l }}">{{ l }}</span> {{ n }}</span>{% endfor %}</div></div>
+</div>
+
+{% if atts %}
+<div class="tablewrap"><table>
+  <tr><th>№</th><th>ФИО</th><th>Группа</th><th>Начало</th><th>Длит.</th><th class="num">Верно</th><th class="num">%</th><th>Оценка</th>{% if test.proctored %}<th>Контроль</th>{% endif %}<th class="noprint"></th></tr>
+  {% for a in atts %}{% set g = letter(a.percent) %}
+  <tr class="{{ 'viol' if a.violations }}">
+    <td>{{ loop.index }}</td><td><a href="/admin/attempts/{{ a.id }}">{{ a.user.full_name }}</a></td><td>{{ a.user.group_name }}</td>
+    <td class="small">{{ a.started_at|dt }}</td><td class="small">{{ a|dur }}</td>
+    {% if a.status == 'finished' %}
+      <td class="num">{{ a.score }}/{{ a.total }}</td><td class="num">{{ a.percent }}</td><td><span class="grade {{ g[0] }}">{{ g[0] }}</span></td>
+    {% else %}
+      <td class="num">{{ a.answered }}/{{ a.total }}</td><td colspan="2"><span class="badge warn">идёт</span></td>
+    {% endif %}
+    {% if test.proctored %}<td>{% if a.violations %}<a href="/admin/attempts/{{ a.id }}" class="badge err">⚠ {{ a.violations }}</a>{% else %}<span class="badge ok">0</span>{% endif %}</td>{% endif %}
+    <td class="noprint" style="white-space:nowrap">
+      {% if a.status != 'finished' %}<form class="inline" method="post" action="/admin/attempts/{{ a.id }}/finish" data-confirm="Завершить попытку?">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm sec">завершить</button></form>{% endif %}
+      <form class="inline" method="post" action="/admin/attempts/{{ a.id }}/delete" data-confirm="Аннулировать попытку {{ a.user.full_name }}? Студент сможет пройти тест заново.">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm danger">аннулировать</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<div class="card muted">Попыток пока нет.</div>{% endif %}
+
+{% if analysis %}
+<h2>Анализ вопросов</h2>
+<p class="muted small">Доля верных ответов по каждому вопросу (сначала самые трудные). Очень низкий процент может означать ошибку в ключе — проверьте вопрос.</p>
+<div class="tablewrap"><table>
+  <tr><th>Вопрос</th><th class="num">Показан</th><th class="num">Верно</th><th style="width:200px">%</th></tr>
+  {% for r in analysis %}
+  <tr><td class="small"><a href="/admin/questions/{{ r.q.id }}">{{ r.q.text|truncate(140) }}</a>
+      {% if r.pct < 20 and r.shown >= 5 %} <span class="badge err">проверьте ключ</span>{% endif %}</td>
+    <td class="num">{{ r.shown }}</td><td class="num">{{ r.correct }}</td>
+    <td><span class="bar" style="width:{{ r.pct * 1.4 }}px;{{ 'background:#d9534f' if r.pct < 30 }}"></span> {{ r.pct }}%</td></tr>
+  {% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

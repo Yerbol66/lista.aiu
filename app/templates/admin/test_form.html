@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block content %}
+{% set t = test %}
+<p><a href="/admin/tests">← Тесты</a></p>
+<h1>{{ 'Настройки теста' if t else 'Новый тест' }}</h1>
+<form method="post" action="{{ '/admin/tests/%d/edit'|format(t.id) if t else '/admin/tests/new' }}" class="card" style="max-width:820px">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Название</label>
+  <input type="text" name="title" required value="{{ t.title if t else '' }}" placeholder="Напр.: Рубежный контроль 1, группа DS-24">
+
+  <div class="grid g2">
+    <div>
+      <label>Банк вопросов</label>
+      <select name="bank_id" id="bank" {{ 'disabled' if t and t.attempts }}>
+        {% for b in banks %}<option value="{{ b.id }}" {{ 'selected' if (t and t.bank_id == b.id) or (not t and bank_id == b.id) }}>{{ b.title }}</option>{% endfor %}
+      </select>
+      {% if t and t.attempts %}<input type="hidden" name="bank_id" value="{{ t.bank_id }}"><div class="small muted">Банк нельзя сменить: уже есть попытки.</div>{% endif %}
+    </div>
+    <div>
+      <label>Тема</label>
+      <select name="topic" id="topic"></select>
+    </div>
+  </div>
+
+  <label>Состав теста</label>
+  <label class="inline"><input type="radio" name="composition" value="" {{ 'checked' if not t or not t.is_ent }}> случайные вопросы из банка (число задаётся ниже)</label><br>
+  <label class="inline"><input type="radio" name="composition" value="ent" {{ 'checked' if t and t.is_ent }}> <b>пробное ЕНТ по профильной математике</b>: 25 с одним ответом + 5 контекстных + 5 с несколькими ответами + 5 на соответствие = 40 заданий, 50 баллов</label>
+
+  <label>Режим</label>
+  <label class="inline"><input type="radio" name="mode" value="exam" {{ 'checked' if not t or not t.is_training }}> Контроль — результат виден после сдачи</label><br>
+  <label class="inline"><input type="radio" name="mode" value="training" {{ 'checked' if t and t.is_training }}> Обучение — после каждого ответа показывается, верно ли</label>
+
+  <div class="grid g3">
+    <div><label>Число вопросов</label><input type="number" name="num_questions" min="1" value="{{ t.num_questions if t else 20 }}"></div>
+    <div><label>Время, мин (0 — без лимита)</label><input type="number" name="time_limit" min="0" value="{{ t.time_limit if t else 30 }}"></div>
+    <div><label>Попыток (0 — без лимита)</label><input type="number" name="max_attempts" min="0" value="{{ t.max_attempts if t else 1 }}"></div>
+  </div>
+
+  {% set by_students = t and t.students %}
+  <label>Кто может пройти тест</label>
+  <label class="inline"><input type="radio" name="access" value="groups" {{ 'checked' if not by_students }}> вся группа (группы)</label>
+  <label class="inline"><input type="radio" name="access" value="students" {{ 'checked' if by_students }}> только отмеченные студенты — например, присутствующие в аудитории</label>
+
+  <div id="acc-groups" style="margin-top:6px">
+  {% if groups %}
+    {% for g in groups %}<label class="inline"><input type="checkbox" name="groups" value="{{ g }}" {{ 'checked' if t and not by_students and g in t.group_list }}> {{ g }}</label>{% endfor %}
+    <div class="small muted">Ничего не отмечено — тест доступен всем студентам.</div>
+  {% else %}<div class="small muted">Студентов с группами пока нет — тест будет доступен всем.</div>{% endif %}
+  </div>
+
+  <div id="acc-students" style="margin-top:6px">
+  {% if by_group %}
+    <div class="small muted" style="margin-bottom:6px">Раскройте группу, нажмите «отметить всех» и снимите галочки с отсутствующих.
+      Опоздавшего можно добавить позже — в настройках теста, не прерывая остальных.</div>
+    {% for g, us in by_group.items() %}
+      {% set n = us|selectattr('id', 'in', chosen)|list|length %}
+      <details class="card" style="padding:10px 14px;margin-bottom:8px" {{ 'open' if n }}>
+        <summary>{{ g }} <span class="muted small">— отмечено <span class="cnt">{{ n }}</span> из {{ us|length }}</span></summary>
+        <div class="row small" style="margin:8px 0">
+          <button type="button" class="sm sec" data-all="1">отметить всех</button>
+          <button type="button" class="sm sec" data-all="0">снять все</button>
+        </div>
+        <div style="columns:2 260px">
+        {% for u in us %}
+          <label class="inline" style="display:flex;margin:3px 0"><input type="checkbox" name="students" value="{{ u.id }}" {{ 'checked' if u.id in chosen }}> {{ u.full_name }}</label>
+        {% endfor %}
+        </div>
+      </details>
+    {% endfor %}
+  {% else %}<div class="small muted">Студентов пока нет — добавьте их в разделе «Студенты».</div>{% endif %}
+  </div>
+
+  <div class="grid g2">
+    <div><label>Код доступа (необязательно)</label><input type="text" name="access_code" value="{{ t.access_code if t else '' }}" placeholder="Сообщите его в аудитории"></div>
+    <div></div>
+  </div>
+
+  <label>Параметры</label>
+  <label class="inline"><input type="checkbox" name="shuffle_options" value="1" {{ 'checked' if not t or t.shuffle_options }}> перемешивать варианты ответов</label><br>
+  <label class="inline"><input type="checkbox" name="show_review" value="1" {{ 'checked' if t and t.show_review }}> показывать студенту разбор с правильными ответами после сдачи</label><br>
+  <label class="inline"><input type="checkbox" name="is_active" value="1" {{ 'checked' if t and t.is_active }}> <b>тест открыт для студентов</b></label>
+
+  <h3 style="margin:20px 0 4px">Время на вопрос</h3>
+  <div class="small muted">Лимит на каждый вопрос мешает искать ответы в интернете и у чат-ботов: знающему студенту
+    хватает 20–40 секунд, а сфотографировать вопрос и дождаться ответа нейросети — дольше. Вопросы идут строго по очереди.</div>
+  <div class="grid g2">
+    <div><label>Секунд на вопрос (0 — без лимита)</label>
+      <input type="number" name="question_time" min="0" max="3600" value="{{ t.question_time if t else 0 }}"
+             placeholder="например, 60"></div>
+    <div style="display:flex;align-items:flex-end"><label class="inline"><input type="checkbox" name="no_backtrack" value="1" {{ 'checked' if t and t.no_backtrack }}>
+      без возврата к прошлым вопросам (при лимите на вопрос — всегда)</label></div>
+  </div>
+
+  <h3 style="margin:20px 0 4px">Контроль</h3>
+  <div class="small muted">Система фиксирует переход на другие вкладки и окна, сворачивание браузера, закрытие страницы теста.
+    Студенты видят, что ведётся контроль. Учтите: браузер не видит телефон или шпаргалку, а редкие срабатывания возможны
+    из‑за всплывающих уведомлений — уход короче 2 секунд не считается.</div>
+  {% set pm = t.proctor_mode if t else 'warn' %}
+  <div class="grid g2">
+    <div><label>Режим контроля</label>
+      <select name="proctor_mode" id="pmode">
+        <option value="off" {{ 'selected' if pm == 'off' }}>выключен</option>
+        <option value="log" {{ 'selected' if pm == 'log' }}>только фиксировать (студенту не показывать счётчик)</option>
+        <option value="warn" {{ 'selected' if pm == 'warn' }}>фиксировать и предупреждать студента</option>
+        <option value="finish" {{ 'selected' if pm == 'finish' }}>завершать тест после N нарушений</option>
+      </select></div>
+    <div id="plimit"><label>N — нарушений до автозавершения</label>
+      <input type="number" name="proctor_limit" min="1" max="50" value="{{ t.proctor_limit if t else 3 }}"></div>
+  </div>
+  <label class="inline"><input type="checkbox" name="require_fullscreen" value="1" {{ 'checked' if t and t.require_fullscreen }}> полноэкранный режим (выход из него — нарушение; на iPhone не поддерживается и не требуется)</label><br>
+  <label class="inline"><input type="checkbox" name="block_copy" value="1" {{ 'checked' if not t or t.block_copy }}> запретить копирование и выделение текста вопросов</label><br>
+  <label class="inline"><input type="checkbox" name="single_session" value="1" {{ 'checked' if not t or t.single_session }}> одна попытка — одно устройство (нельзя продолжить тест в другом браузере без вашего разрешения)</label>
+
+  <h3 style="margin:20px 0 4px">Safe Exam Browser</h3>
+  <label class="inline"><input type="checkbox" name="require_seb" value="1" id="reqseb" {{ 'checked' if t and t.require_seb }}>
+    тест открывается <b>только в Safe Exam Browser</b> (для компьютерного класса)</label>
+  <div id="sebbox">
+    <div class="small muted" style="margin:6px 0">SEB — бесплатный экзаменационный браузер (safeexambrowser.org) для Windows, macOS и iPad.
+      Он блокирует другие программы, переключение окон, скриншоты и буфер обмена. В обычном браузере такой тест не откроется.
+      Попытка привязывается к устройству.</div>
+    <label>Config Key (необязательно, для строгой проверки)</label>
+    <input type="text" name="seb_config_key" value="{{ t.seb_config_key if t else '' }}" placeholder="64 символа из SEB Config Tool → вкладка Exam → Config Key">
+    <div class="small muted">Если указать ключ, тест откроется только в SEB с вашим файлом конфигурации.
+      В конфигурации SEB включите «Send Browser Exam Key and Config Key», в Start URL укажите адрес системы,
+      а в Quit URL — <code>адрес_системы/seb-quit</code>.</div>
+  </div>
+
+  <p class="row" style="margin-top:16px"><button>Сохранить</button> <a class="btn sec" href="/admin/tests">Отмена</a></p>
+</form>
+{% if t %}
+<form method="post" action="/admin/tests/{{ t.id }}/delete" data-confirm="Удалить тест и все его результаты? Это необратимо.">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Удалить тест</button></form>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+var TOPICS = {{ topics|tojson }}, CURRENT = {{ (t.topic if t else '')|tojson }};
+function fillTopics() {
+  var b = document.getElementById("bank").value, sel = document.getElementById("topic");
+  var list = TOPICS[b] || [], total = list.reduce(function (s, x) { return s + x[1]; }, 0);
+  sel.innerHTML = "";
+  sel.add(new Option("Все темы (" + total + " вопр.)", ""));
+  list.forEach(function (x) { if (x[0]) sel.add(new Option(x[0] + " (" + x[1] + ")", x[0])); });
+  sel.value = CURRENT; if (sel.value !== CURRENT) sel.value = "";
+}
+document.getElementById("bank").addEventListener("change", function () { CURRENT = ""; fillTopics(); });
+fillTopics();
+
+function accessMode() {
+  var st = document.querySelector("input[name=access]:checked").value === "students";
+  document.getElementById("acc-groups").style.display = st ? "none" : "";
+  document.getElementById("acc-students").style.display = st ? "" : "none";
+}
+function sebUpd() { document.getElementById("sebbox").style.display = document.getElementById("reqseb").checked ? "" : "none"; }
+document.getElementById("reqseb").addEventListener("change", sebUpd); sebUpd();
+function pmodeUpd() { document.getElementById("plimit").style.visibility =
+  document.getElementById("pmode").value === "finish" ? "visible" : "hidden"; }
+document.getElementById("pmode").addEventListener("change", pmodeUpd); pmodeUpd();
+document.querySelectorAll("input[name=access]").forEach(function (r) { r.addEventListener("change", accessMode); });
+accessMode();
+
+document.querySelectorAll("#acc-students details").forEach(function (d) {
+  var boxes = d.querySelectorAll("input[name=students]"), cnt = d.querySelector(".cnt");
+  function upd() { cnt.textContent = [].filter.call(boxes, function (b) { return b.checked; }).length; }
+  d.querySelectorAll("button[data-all]").forEach(function (b) {
+    b.addEventListener("click", function () { boxes.forEach(function (x) { x.checked = b.dataset.all === "1"; }); upd(); });
+  });
+  boxes.forEach(function (x) { x.addEventListener("change", upd); });
+});
+</script>
+{% endblock %}

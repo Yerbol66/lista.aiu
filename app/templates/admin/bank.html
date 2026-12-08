@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row"><h1 style="margin:0">{{ bank.title }}</h1>
+  <div class="right row">
+    <a class="btn" href="/admin/tests/new?bank={{ bank.id }}">Создать тест по банку</a>
+    <a class="btn sec" href="/admin/banks/{{ bank.id }}/export.txt">Выгрузить .txt</a>
+  </div></div>
+{% if bank.description %}<p class="muted">{{ bank.description }}</p>{% endif %}
+
+<div class="grid g2" style="margin-top:14px">
+  <div class="card">
+    <h3>Загрузка вопросов</h3>
+    <form method="post" action="/admin/banks/{{ bank.id }}/import" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Файл .txt или .docx</label><input type="file" name="file" accept=".txt,.docx">
+      <details style="margin-top:10px"><summary>…или вставить текст</summary>
+        <textarea name="text" class="code" placeholder="<question>Чему равна производная sin x?
+<variant>cos x
+<variant>−cos x
+<variant>sin x
+<variant>tg x"></textarea></details>
+      <label>Тема для вопросов без тега &lt;topic&gt;</label><input type="text" name="default_topic" placeholder="Необязательно, напр.: Нелинейные уравнения">
+      <label class="inline"><input type="radio" name="mode" value="append" checked> добавить к существующим</label>
+      <label class="inline"><input type="radio" name="mode" value="replace"> заменить все вопросы банка</label>
+      <p class="row"><button>Загрузить</button><button class="sec" name="dry_run" value="1">Только проверить</button></p>
+    </form>
+    <p class="muted small">Для ЕНТ: <code>&lt;multi&gt;</code> + <code>&lt;variant+&gt;</code> — несколько правильных; <code>&lt;match&gt;</code> + <code>&lt;pair&gt;лево === право</code> — соответствие;
+      <code>&lt;context&gt;</code>…<code>&lt;endcontext&gt;</code> — общий текст; <code>&lt;solution&gt;</code> — разбор; <code>&lt;vars&gt;</code> — параметры. Подробнее — в README.</p>
+    <p class="muted small">Формат: <code>&lt;question&gt;</code> — текст вопроса, далее <code>&lt;variant&gt;</code> — варианты,
+      <b>первый вариант — правильный</b> (при прохождении порядок перемешивается). Необязательный <code>&lt;topic&gt;</code>
+      задаёт тему для следующих вопросов. Формулы: <code>$x^2$</code>, <code>$$\int_0^1 f(x)\,dx$$</code>.</p>
+  </div>
+  <div class="card">
+    <h3>Темы</h3>
+    {% if topics %}
+    <table>
+      <tr><td><a href="/admin/banks/{{ bank.id }}">Все темы</a></td><td class="num">{{ topics|sum(attribute=1) }}</td></tr>
+      {% for t, n in topics %}
+      <tr><td><a href="/admin/banks/{{ bank.id }}?topic={{ t|urlencode }}">{{ t or '(без темы)' }}</a></td><td class="num">{{ n }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="muted">Вопросов пока нет.</p>{% endif %}
+    <h3 style="margin-top:16px">Тренажёр</h3>
+    <form method="post" action="/admin/banks/{{ bank.id }}/practice">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="inline"><input type="checkbox" name="practice" value="1" {{ 'checked' if bank.practice }}> открыт для самостоятельной тренировки</label>
+      <label>Группы (через запятую; пусто — всем)</label>
+      <input type="text" name="practice_groups" value="{{ bank.practice_groups }}" placeholder="например, ЕНТ-11, ЕНТ-10">
+      <p><button class="sm">Сохранить</button></p>
+    </form>
+    <h3 style="margin-top:6px">Готовность к пробному ЕНТ</h3>
+    <table class="small">
+      {% for key, label, need in [('single', 'с одним ответом', 25), ('context', 'контекстные', 5), ('multi', 'несколько ответов', 5), ('match', 'соответствие', 5)] %}
+      <tr><td>{{ label }}</td><td class="num">{{ ent[key] }}</td><td>{% if ent[key] >= need * 2 %}<span class="badge ok">хватает</span>{% elif ent[key] >= need %}<span class="badge warn">впритык ({{ need }})</span>{% else %}<span class="badge err">нужно ≥ {{ need }}</span>{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+    <details style="margin-top:14px"><summary>Свойства банка</summary>
+      <form method="post" action="/admin/banks/{{ bank.id }}/edit">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Название</label><input type="text" name="title" value="{{ bank.title }}">
+        <label>Описание</label><input type="text" name="description" value="{{ bank.description }}">
+        <p><button class="sm">Сохранить</button></p>
+      </form>
+      <form method="post" action="/admin/banks/{{ bank.id }}/delete" data-confirm="Удалить банк вместе со всеми вопросами, тестами и результатами? Это необратимо.">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm danger">Удалить банк</button></form>
+    </details>
+  </div>
+</div>
+
+<div class="row" style="margin:20px 0 10px">
+  <h2 style="margin:0">Вопросы {% if topic is not none %}· {{ topic or '(без темы)' }}{% endif %} <span class="muted">({{ questions|length }})</span></h2>
+  <form class="right row" method="get">
+    {% if topic is not none %}<input type="hidden" name="topic" value="{{ topic }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Поиск по тексту" style="width:240px"><button class="sec">Найти</button>
+  </form>
+</div>
+{% for qq in questions %}
+  <div class="card" id="q{{ qq.id }}">
+    <div class="row small muted"><span>№{{ loop.index }}</span>{% if qq.topic %}<span>· {{ qq.topic }}</span>{% endif %}
+      {% if qq.qtype == 'multi' %}<span class="badge type">несколько ответов · 2 б.</span>{% elif qq.qtype == 'match' %}<span class="badge type">соответствие · 2 б.</span>{% endif %}
+      {% if qq.context %}<span class="badge">контекст</span>{% endif %}
+      {% if qq.gen %}<span class="badge blue">с параметрами</span>{% endif %}
+      {% if qq.solution %}<span class="badge ok">есть разбор</span>{% endif %}
+      <a class="right" href="/admin/questions/{{ qq.id }}">{{ 'редактировать' if qq.legacy else 'открыть / пример' }}</a></div>
+    {% if qq.context and (loop.first or questions[loop.index0 - 1].context_id != qq.context_id) %}<div class="ctx" style="font-size:14px">{{ qq.context.text }}</div>{% endif %}
+    <div class="qtext" style="font-size:15px;margin:4px 0 8px">{{ qq.text }}</div>
+    {% if qq.gen %}<div class="small muted" style="margin-bottom:6px"><code style="white-space:pre-wrap">{{ qq.gen }}</code></div>{% endif %}
+    {% if qq.qtype == 'match' %}
+      <table class="small" style="width:auto">{% for o in qq.options %}<tr><td>{{ o.text or '—' }}</td><td>→</td><td>{{ o.match }}</td></tr>{% endfor %}</table>
+    {% else %}
+    <ol type="A" style="margin:0;padding-left:22px">
+      {% for o in qq.options %}<li style="{{ 'color:var(--ok);font-weight:600' if o.is_correct }}">{{ o.text }}{% if o.is_correct %} ✓{% endif %}</li>{% endfor %}
+    </ol>
+    {% endif %}
+  </div>
+{% endfor %}
+{% endblock %}

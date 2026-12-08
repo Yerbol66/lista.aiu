@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+{% set g = letter(att.percent) %}
+<div class="card">
+  <div class="row">
+    <div>
+      <h1 style="margin:0 0 4px">{{ att.test.title }}</h1>
+      <div class="muted small">{{ att.user.full_name }} · {{ att.finished_at|dt }} · длительность {{ att|dur }}</div>
+    </div>
+    <div class="right" style="text-align:right">
+      <div class="big-result">{{ att.percent }}%</div>
+      <div>{{ att.score }} из {{ att.total }}{% if att.test.is_ent %} баллов{% else %} · <span class="grade {{ g[0] }}">{{ g[0] }}</span> {{ g[2] }}{% endif %}</div>
+    </div>
+  </div>
+  <p class="noprint" style="margin-top:14px"><a class="btn sec" href="/home">← К списку тестов</a>
+    <button class="sec" onclick="print()">Печать</button>
+    {% if att.test.require_seb %}<a class="btn" href="/seb-quit">Выйти из Safe Exam Browser</a>{% endif %}</p>
+</div>
+{% if topics|length > 1 %}
+<h2>По темам</h2>
+<div class="card">
+  <table>
+    <tr><th>Тема</th><th class="num">Баллы</th><th style="width:40%"></th></tr>
+    {% for t in topics %}
+    <tr><td>{{ t.name }}</td><td class="num">{{ t.points }} / {{ t.max }}</td>
+      <td><span class="bar" style="width:{{ t.pct * 2 }}px;{{ 'background:#d9534f' if t.pct < 50 else ('background:#e0a100' if t.pct < 75 else '') }}"></span> {{ t.pct }}%</td></tr>
+    {% endfor %}
+  </table>
+  {% set weak = topics|selectattr('pct', 'lt', 60)|map(attribute='name')|list %}
+  {% if weak %}<p class="small" style="margin:10px 0 0">Стоит повторить: <b>{{ weak|join(', ') }}</b>{% if has_practice %} — <a href="/practice">открыть тренажёр</a>{% endif %}.</p>{% endif %}
+</div>
+{% endif %}
+{% if review %}
+  <h2>Разбор ответов</h2>
+  <div class="card">{% include "_review.html" %}</div>
+{% else %}
+  <p class="muted">Разбор ответов по этому тесту преподаватель не открывал.</p>
+{% endif %}
+{% endblock %}

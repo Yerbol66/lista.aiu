@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Проверка файла' if dry_run else 'Результат загрузки' }}: {{ bank.title }}</h1>
+<div class="card">
+  <p>Источник: <b>{{ source }}</b></p>
+  <p>Распознано вопросов: <b>{{ res.questions|length }}</b>{% if not dry_run %}, добавлено в банк: <b>{{ imported }}</b>{% endif %}.
+    Ошибок: <b>{{ res.errors|length }}</b>, предупреждений: <b>{{ res.warnings|length }}</b>.</p>
+  {% if res.errors %}<h3>Ошибки (эти вопросы не загружены)</h3><ul class="err-list">{% for e in res.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  {% if res.warnings %}<h3>Предупреждения</h3><ul class="warn-list">{% for e in res.warnings %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <p><a class="btn" href="/admin/banks/{{ bank.id }}">К банку</a></p>
+</div>
+{% if res.questions %}
+<h2>{{ 'Распознанные вопросы' if dry_run else 'Первые загруженные вопросы' }}</h2>
+{% for q in res.questions[:20] %}
+  <div class="card"><div class="small muted">строка {{ q.line_no }}{% if q.topic %} · {{ q.topic }}{% endif %}</div>
+    <div class="qtext" style="font-size:15px">{{ q.text }}</div>
+    <ol type="A" style="margin:6px 0 0;padding-left:22px">{% for o in q.options %}
+      <li style="{{ 'color:var(--ok);font-weight:600' if loop.first }}">{{ o }}</li>{% endfor %}</ol></div>
+{% endfor %}
+{% if res.questions|length > 20 %}<p class="muted">…и ещё {{ res.questions|length - 20 }}.</p>{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+{% set g = letter(att.percent) %}
+<p class="noprint"><a href="/admin/tests/{{ att.test_id }}/results">← Результаты теста</a></p>
+<div class="card">
+  <div class="row">
+    <div>
+      <h1 style="margin:0 0 4px">{{ att.user.full_name }}</h1>
+      <div class="muted small">{{ att.user.group_name }} · логин {{ att.user.login }} · IP {{ att.client_ip or '—' }}</div>
+      <div class="small" style="margin-top:6px">{{ att.test.title }} · начало {{ att.started_at|dt }} · окончание {{ att.finished_at|dt }} · {{ att|dur }}</div>
+    </div>
+    <div class="right" style="text-align:right">
+      {% if att.status == 'finished' %}
+        <div class="big-result">{{ att.percent }}%</div>
+        <div>{{ att.score }}/{{ att.total }} · <span class="grade {{ g[0] }}">{{ g[0] }}</span></div>
+      {% else %}<span class="badge warn">в процессе: {{ att.answered }}/{{ att.total }}</span>{% endif %}
+    </div>
+  </div>
+</div>
+{% if pending %}
+<div class="flash err row">Студент пытается открыть тест с другого устройства или в другом браузере.
+  <form class="inline right" method="post" action="/admin/attempts/{{ att.id }}/reset-device">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm">Разрешить продолжить на новом устройстве</button></form></div>
+{% endif %}
+{% if att.test.proctored or att.events %}
+<h2>Журнал попытки {% if att.violations %}<span class="badge err">нарушений: {{ att.violations }}</span>{% elif att.test.proctored %}<span class="badge ok">нарушений нет</span>{% endif %}</h2>
+<div class="tablewrap" style="margin-bottom:16px"><table>
+  <tr><th>Время</th><th>Событие</th><th class="num">Длительность</th><th class="num">Вопрос</th></tr>
+  {% for e in att.events %}
+  <tr class="{{ 'viol' if e.is_violation }}"><td class="small">{{ e.ts|dt("%H:%M:%S") }}</td>
+    <td>{% if e.is_violation %}⚠ {% endif %}{{ e.label }}</td>
+    <td class="num">{% if e.duration is not none %}{{ e.duration // 60 ~ ' мин ' if e.duration >= 60 }}{{ e.duration % 60 }} с{% elif e.kind == 'away' %}<span class="muted small">{{ '—' if att.status == 'finished' else 'ещё не вернулся' }}</span>{% endif %}</td>
+    <td class="num">{{ e.question_pos or '' }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">Событий нет.</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+<div class="card">{% set admin_links = true %}{% include "_review.html" %}</div>
+{% endblock %}

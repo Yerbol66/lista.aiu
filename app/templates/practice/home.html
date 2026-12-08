@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Тренажёр</h1>
+{% if not data %}
+  <div class="card muted">Тренажёр пока не открыт. Когда преподаватель откроет банк заданий для тренировки, он появится здесь.</div>
+{% else %}
+<div class="grid g6" style="margin-bottom:16px">
+  <div class="stat"><b>{{ ov.solved }}</b><span>заданий решено</span></div>
+  <div class="stat"><b>{{ ov.week }}</b><span>за 7 дней</span></div>
+  <div class="stat"><b>{{ (ov.acc ~ '%') if ov.acc is not none else '—' }}</b><span>точность (последние 50)</span></div>
+  <div class="stat"><b>{{ ov.streak }}</b><span>дней подряд</span></div>
+</div>
+
+{% for d in data %}{% set b = d.bank %}
+<div class="card">
+  <div class="row">
+    <h2 style="margin:0">{{ b.title }}</h2>
+    <div class="right row">
+      <a class="btn" href="{{ go(b.id, ALL, 'topic') }}">Все темы вперемешку</a>
+      {% if d.mistakes %}<a class="btn sec" href="{{ go(b.id, ALL, 'mistakes') }}">Работа над ошибками ({{ d.mistakes }})</a>{% endif %}
+    </div>
+  </div>
+  {% if b.description %}<p class="muted small">{{ b.description }}</p>{% endif %}
+
+  {% if d.rec %}
+  <div class="flash warn" style="margin-top:12px">
+    <b>Рекомендуем сейчас:</b>
+    {% for r in d.rec %}<a href="{{ go(b.id, r.topic, 'topic') }}">{{ r.topic }}</a>{% if r.acc is not none %} ({{ r.acc }}%){% else %} (ещё не начата){% endif %}{{ ', ' if not loop.last }}{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="tablewrap" style="margin-top:12px"><table>
+    <tr><th>Тема</th><th class="num">Решено</th><th style="width:28%">Точность</th><th class="hide-sm">Уровень</th><th class="hide-sm"></th></tr>
+    {% for r in d.rows %}
+    <tr>
+      <td><a href="{{ go(b.id, r.topic, 'topic') }}"><b>{{ r.topic }}</b></a></td>
+      <td class="num">{{ r.solved }} / {{ r.total }}</td>
+      <td>{% if r.acc is not none %}<span class="bar" style="width:{{ r.acc * 1.6 }}px;{{ 'background:#d9534f' if r.acc < 50 else ('background:#e0a100' if r.acc < 80 else '') }}"></span> {{ r.acc }}%{% else %}<span class="muted small">—</span>{% endif %}</td>
+      <td class="hide-sm"><span class="badge {{ r.cls }}">{{ r.level }}</span></td>
+      <td class="hide-sm" style="white-space:nowrap">
+        <a class="btn sm" href="{{ go(b.id, r.topic, 'topic') }}">Тренироваться</a>
+        {% if r.mistakes %}<a class="btn sm sec" href="{{ go(b.id, r.topic, 'mistakes') }}">ошибки: {{ r.mistakes }}</a>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endfor %}
+<p class="muted small">Точность считается по последним 20 ответам в теме — и в тренажёре, и в тестах. «Работа над ошибками» — задания, на которые в последний раз был дан неверный ответ; после верного решения задание уходит из списка.</p>
+{% endif %}
+{% endblock %}

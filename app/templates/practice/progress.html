@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not self_view %}<p><a href="/admin/progress?group={{ who.group_name|urlencode }}">← Прогресс группы</a></p>{% endif %}
+<h1>{{ 'Мой прогресс' if self_view else 'Прогресс: ' ~ who.full_name }}</h1>
+{% if not self_view %}<p class="muted">{{ who.group_name }} · логин {{ who.login }}</p>{% endif %}
+
+<div class="grid g6" style="margin-bottom:16px">
+  <div class="stat"><b>{{ ov.solved }}</b><span>заданий в тренажёре</span></div>
+  <div class="stat"><b>{{ ov.week }}</b><span>за 7 дней</span></div>
+  <div class="stat"><b>{{ (ov.acc ~ '%') if ov.acc is not none else '—' }}</b><span>точность (последние 50)</span></div>
+  <div class="stat"><b>{{ ov.days }}</b><span>дней занятий</span></div>
+  <div class="stat"><b>{{ ov.streak }}</b><span>дней подряд</span></div>
+  <div class="stat"><b>{{ mocks|length }}</b><span>пробных ЕНТ</span></div>
+</div>
+
+{% if mocks %}
+<h2>Пробные ЕНТ</h2>
+<div class="card">
+  {% set mx = 50 %}
+  <svg viewBox="0 0 {{ 60 + mocks|length * 70 }} 190" style="width:100%;max-width:{{ 120 + mocks|length * 90 }}px;height:auto" role="img" aria-label="Результаты пробных ЕНТ">
+    {% for y in [0, 25, 50] %}<line x1="40" x2="{{ 50 + mocks|length * 70 }}" y1="{{ 160 - y * 2.8 }}" y2="{{ 160 - y * 2.8 }}" stroke="#e3e6eb"/><text x="34" y="{{ 164 - y * 2.8 }}" font-size="11" fill="#667085" text-anchor="end">{{ y }}</text>{% endfor %}
+    {% for a in mocks %}{% set v = (50 * a.score / a.total) if a.total else 0 %}
+      <rect x="{{ 55 + loop.index0 * 70 }}" y="{{ 160 - v * 2.8 }}" width="40" height="{{ v * 2.8 }}" rx="4" fill="#2d6aa3"/>
+      <text x="{{ 75 + loop.index0 * 70 }}" y="{{ 154 - v * 2.8 }}" font-size="12" font-weight="700" fill="#1d2433" text-anchor="middle">{{ a.score }}</text>
+      <text x="{{ 75 + loop.index0 * 70 }}" y="178" font-size="11" fill="#667085" text-anchor="middle">{{ a.finished_at|dt("%d.%m") }}</text>
+    {% endfor %}
+  </svg>
+  <div class="small muted">Баллы из 50 за профильную математику{% if mocks|length > 1 %}; изменение с первого пробного: <b>{{ '%+d'|format(mocks[-1].score - mocks[0].score) }}</b>{% endif %}.</div>
+</div>
+{% endif %}
+
+{% for d in data %}{% set b = d.bank %}
+<h2>{{ b.title }}</h2>
+{% if d.rec and self_view %}
+<div class="flash warn"><b>Что повторить:</b>
+  {% for r in d.rec %}<a href="{{ go(b.id, r.topic, 'topic') }}">{{ r.topic }}</a>{% if r.acc is not none %} ({{ r.acc }}%){% else %} (не начата){% endif %}{{ ', ' if not loop.last }}{% endfor %}</div>
+{% endif %}
+<div class="tablewrap"><table>
+  <tr><th>Тема</th><th class="num">Решено</th><th class="num hide-sm">Ответов</th><th style="width:26%">Точность</th><th>Уровень</th><th class="num hide-sm">Ошибок</th><th class="hide-sm">Последний раз</th></tr>
+  {% for r in d.rows %}
+  <tr><td>{% if self_view %}<a href="{{ go(b.id, r.topic, 'topic') }}">{{ r.topic }}</a>{% else %}{{ r.topic }}{% endif %}</td>
+    <td class="num">{{ r.solved }} / {{ r.total }}</td><td class="num hide-sm">{{ r.answers }}</td>
+    <td>{% if r.acc is not none %}<span class="bar" style="width:{{ r.acc * 1.4 }}px;{{ 'background:#d9534f' if r.acc < 50 else ('background:#e0a100' if r.acc < 80 else '') }}"></span> {{ r.acc }}%{% else %}—{% endif %}</td>
+    <td><span class="badge {{ r.cls }}">{{ r.level }}</span></td>
+    <td class="num hide-sm">{{ r.mistakes or '' }}</td><td class="small hide-sm">{{ r.last|dt("%d.%m %H:%M") }}</td></tr>
+  {% endfor %}
+</table></div>
+{% else %}
+  {% if not mocks %}<div class="card muted">Пока нет данных. Начните с тренажёра или пробного ЕНТ.</div>{% endif %}
+{% endfor %}
+{% endblock %}

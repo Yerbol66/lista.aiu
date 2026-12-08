@@ -1,0 +1,31 @@
+{# Разбор ответов попытки. Ожидает переменную att. #}
+<div class="review">
+{% for it in att.items %}
+  <div class="item" id="r{{ it.position }}">
+    <div class="row"><b>Вопрос {{ it.position }}</b>
+      {% if not it.answered %}<span class="badge warn">без ответа</span>
+      {% elif it.is_correct %}<span class="badge ok">верно</span>
+      {% elif it.points %}<span class="badge warn">частично</span>
+      {% else %}<span class="badge err">неверно</span>{% endif %}
+      {% if it.max_points > 1 %}<span class="small muted">{{ it.points }} из {{ it.max_points }} б.</span>{% endif %}
+      {% if it.question.topic %}<span class="muted small">{{ it.question.topic }}</span>{% endif %}
+      {% if admin_links %}<a class="small right" href="/admin/questions/{{ it.question_id }}">править вопрос</a>{% endif %}
+    </div>
+    {% if it.payload %}
+      <div style="margin-top:6px">{% set v = it.view %}{% set mode = 'feedback' %}{% include "_item_body.html" %}</div>
+    {% else %}
+    {% if it.question.context %}<div class="ctx" style="margin-top:6px">{{ it.question.context.text }}</div>{% endif %}
+    <div class="qtext" style="margin-top:6px">{{ it.question.text }}</div>
+    <ul class="opts">
+    {% for o in it.ordered_options %}
+      <li><div class="opt locked {{ 'right' if o.is_correct else ('wrong' if o.id == it.selected_option_id else '') }}">
+        <span class="letter">{{ "ABCDEFGHIJ"[loop.index0] }}</span>
+        <span>{{ o.text }}{% if o.id == it.selected_option_id %} <i class="muted small">— ответ студента</i>{% endif %}</span>
+      </div></li>
+    {% endfor %}
+    </ul>
+    {% if it.question.solution %}<details class="solution"><summary>Разбор решения</summary><div class="qtext" style="font-size:15px">{{ it.question.solution }}</div></details>{% endif %}
+    {% endif %}
+  </div>
+{% endfor %}
+</div>

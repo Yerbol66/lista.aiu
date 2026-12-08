@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block head %}{% if live %}<meta http-equiv="refresh" content="20">{% endif %}{% endblock %}
+{% block content %}
+<h1>Панель преподавателя</h1>
+<div class="grid g6" style="margin-bottom:18px">
+  <a class="stat" href="/admin/banks"><b>{{ stats.banks }}</b><span>банков вопросов</span></a>
+  <a class="stat" href="/admin/banks"><b>{{ stats.questions }}</b><span>вопросов</span></a>
+  <a class="stat" href="/admin/tests"><b>{{ stats.tests }}</b><span>тестов, открыто {{ stats.active }}</span></a>
+  <a class="stat" href="/admin/users"><b>{{ stats.students }}</b><span>студентов</span></a>
+  <div class="stat"><b>{{ stats.attempts }}</b><span>завершённых попыток</span></div>
+  <div class="stat"><b>{{ live|length }}</b><span>проходят сейчас</span></div>
+</div>
+
+{% if stats.questions == 0 %}
+<div class="card">
+  <h3>С чего начать</h3>
+  <ol>
+    <li><a href="/admin/banks">Создайте банк вопросов</a> и загрузите файл в формате <code>&lt;question&gt;</code>/<code>&lt;variant&gt;</code> (.txt или .docx).</li>
+    <li><a href="/admin/users">Добавьте студентов</a> списком — логины и пароли сгенерируются автоматически.</li>
+    <li><a href="/admin/tests/new">Создайте тест</a>: число вопросов, время, группы — и откройте его.</li>
+    <li>Студенты заходят с компьютеров аудитории по адресу этого сервера.</li>
+  </ol>
+</div>
+{% endif %}
+
+<h2>Сейчас проходят тест {% if live %}<span class="muted small">(обновляется каждые 20 с)</span>{% endif %}</h2>
+{% if live %}
+<div class="tablewrap"><table>
+  <tr><th>Студент</th><th>Группа</th><th>Тест</th><th>Начало</th><th class="num">Отвечено</th><th>Осталось</th><th>Контроль</th><th>IP</th><th></th></tr>
+  {% for a in live %}{% set s = seconds_left(a) %}{% set pend = pending(a) %}
+  <tr class="{{ 'viol' if a.violations or pend }}"><td><a href="/admin/attempts/{{ a.id }}">{{ a.user.full_name }}</a></td><td>{{ a.user.group_name }}</td><td>{{ a.test.title }}</td>
+    <td>{{ a.started_at|dt("%H:%M") }}</td><td class="num">{{ a.answered }}/{{ a.total }}</td>
+    <td>{{ ((s // 60) ~ ' мин') if s is not none else '—' }}</td>
+    <td>{% if not a.test.proctored %}<span class="muted small">—</span>
+        {% elif a.violations %}<a href="/admin/attempts/{{ a.id }}" class="badge err">⚠ {{ a.violations }}</a>
+        {% else %}<span class="badge ok">ок</span>{% endif %}
+        {% if pend %}<div class="small" style="color:var(--err);margin-top:3px">вход с другого устройства</div>{% endif %}</td>
+    <td class="small muted">{{ a.client_ip }}</td>
+    <td style="white-space:nowrap">{% if pend %}<form class="inline" method="post" action="/admin/attempts/{{ a.id }}/reset-device" data-confirm="Разрешить {{ a.user.full_name }} продолжить тест на новом устройстве?">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm">разрешить</button></form>{% endif %}
+      <form class="inline" method="post" action="/admin/attempts/{{ a.id }}/finish" data-confirm="Завершить попытку принудительно?">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button class="sm sec">Завершить</button></form></td></tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">Никто не проходит тест.</p>{% endif %}
+
+<h2>Последние результаты</h2>
+{% if recent %}
+<div class="tablewrap"><table>
+  <tr><th>Студент</th><th>Группа</th><th>Тест</th><th>Завершён</th><th class="num">Результат</th><th>Оценка</th></tr>
+  {% for a in recent %}{% set g = letter(a.percent) %}
+  <tr><td><a href="/admin/attempts/{{ a.id }}">{{ a.user.full_name }}</a></td><td>{{ a.user.group_name }}</td>
+    <td><a href="/admin/tests/{{ a.test_id }}/results">{{ a.test.title }}</a></td><td>{{ a.finished_at|dt }}</td>
+    <td class="num">{{ a.score }}/{{ a.total }} ({{ a.percent }}%)</td><td><span class="grade {{ g[0] }}">{{ g[0] }}</span></td></tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="muted">Пока нет завершённых попыток.</p>{% endif %}
+{% endblock %}

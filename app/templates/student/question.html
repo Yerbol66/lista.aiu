@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Вопрос {{ pos }} — {{ att.test.title }}{% endblock %}
+{% block content %}
+{% set training = att.test.is_training %}
+{% set locked = training and item.answered %}
+{% set seq = att.test.sequential %}
+<div {% include "student/_root_attrs.html" %}>
+<div class="row" style="margin-bottom:10px">
+  <h1 style="margin:0">{{ att.test.title }}</h1>
+  <div class="right row">
+    {% if q_seconds_left is not none %}<span class="muted small">На вопрос</span> <span id="qtimer" class="timer">--</span>{% endif %}
+    {% if seconds_left is not none %}<span class="muted small" style="margin-left:10px">На тест</span> <span id="timer" class="timer">--:--</span>{% endif %}
+  </div>
+</div>
+{% include "student/_proctor_bar.html" %}
+<div class="progress" style="margin-bottom:14px"><i style="width:{{ (100 * att.answered / (att.items|length or 1))|round }}%"></i></div>
+
+<form method="post" action="/attempt/{{ att.id }}/q/{{ pos }}" id="qform">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="go" value="next">
+<div class="card">
+  {% if q_seconds_left is not none %}<div class="progress" style="margin:-4px 0 12px;height:5px"><i id="qbar" style="width:100%"></i></div>{% endif %}
+  <div class="row muted small" style="margin-bottom:8px">
+    <span>Вопрос {{ pos }} из {{ att.items|length }}</span>
+    {% if item.max_points > 1 %}<span class="badge type">{{ item.max_points }} балла</span>{% endif %}
+    {% if item.question.topic %}<span>· {{ item.question.topic }}</span>{% endif %}
+  </div>
+  {% if item.payload %}
+    {% set v = item.view %}{% set mode = 'feedback' if (training and item.answered) else 'answer' %}
+    {% include "_item_body.html" %}
+  {% else %}
+  {% if item.question.context %}<div class="ctx">{{ item.question.context.text }}</div>{% endif %}
+  <div class="qtext">{{ item.question.text }}</div>
+  <ul class="opts">
+  {% for o in item.ordered_options %}
+    {% set cls = '' %}
+    {% if locked %}{% set cls = 'locked ' ~ ('right' if o.is_correct else ('wrong' if o.id == item.selected_option_id else '')) %}{% endif %}
+    <li><label class="opt {{ cls }}">
+      <input type="radio" name="option" value="{{ o.id }}" {{ 'checked' if o.id == item.selected_option_id }} {{ 'disabled' if locked }}>
+      <span class="letter">{{ "ABCDEFGHIJ"[loop.index0] }}</span><span>{{ o.text }}</span>
+    </label></li>
+  {% endfor %}
+  </ul>
+  {% if locked %}
+    <p class="flash {{ 'ok' if item.is_correct else 'err' }}" style="margin:14px 0 0">
+      {{ 'Верно!' if item.is_correct else 'Неверно. Правильный ответ выделен зелёным.' }}</p>
+  {% endif %}
+  {% endif %}
+  {% if seq %}<p class="small muted" style="margin:12px 0 0">Вернуться к этому вопросу будет нельзя{% if q_seconds_left is not none %}; когда время на вопрос выйдет, тест перейдёт к следующему автоматически{% endif %}.</p>
+  <p id="skipnote" class="flash warn" hidden style="margin:10px 0 0">Ответ не выбран. Нажмите ещё раз, чтобы пропустить вопрос — вернуться к нему будет нельзя.</p>{% endif %}
+  <div class="row" style="margin-top:16px">
+    {% if pos > 1 and not seq %}<button class="sec" onclick="this.form.go.value='prev'">← Назад</button>{% endif %}
+    {% if training and not locked %}
+      <button onclick="this.form.go.value='check'">Проверить</button>
+    {% endif %}
+    <button class="{{ 'sec' if training and not locked }}" onclick="this.form.go.value='next'">
+      {% if seq %}{{ 'Ответить и далее →' if pos < att.items|length else 'Ответить и завершить →' }}{% else %}{{ 'Далее →' if pos < att.items|length else 'К завершению →' }}{% endif %}</button>
+    <button class="sec right" onclick="this.form.go.value='finish'">Завершить тест</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="muted small" style="margin-bottom:8px">Навигация: отвечено {{ att.answered }} из {{ att.items|length }}</div>
+  <div class="qnav">
+  {% for it in att.items %}
+    {% set c = '' %}
+    {% if it.answered %}{% set c = (('r' if it.is_correct else 'w') if training else 'done') %}{% elif seq and it.locked %}{% set c = 'skip' %}{% endif %}
+    {% if seq %}<button type="button" disabled class="{{ c }} {{ 'cur' if it.position == pos }}">{{ it.position }}</button>
+    {% else %}<button class="{{ c }} {{ 'cur' if it.position == pos }}" onclick="this.form.go.value='{{ it.position }}'">{{ it.position }}</button>{% endif %}
+  {% endfor %}
+  </div>
+</div>
+</form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/attempt.js"></script>{% endblock %}

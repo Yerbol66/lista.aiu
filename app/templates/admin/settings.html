@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Настройки</h1>
+<form method="post" action="/admin/settings" class="card" style="max-width:760px">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h3>Самостоятельная регистрация учеников</h3>
+  <p class="small muted">Для подготовки к ЕНТ: школьники сами создают аккаунт на странице входа, без раздачи логинов.
+    Зарегистрировавшиеся попадают в группу «<b>{{ reg_group }}-класс</b>» (например, {{ reg_group }}-11) и видят тренажёр,
+    открытый для этой группы или для всех.</p>
+  <label class="inline"><input type="checkbox" name="reg_open" value="1" {{ 'checked' if reg_open }}> <b>регистрация открыта</b></label>
+  <div class="grid g2">
+    <div><label>Код приглашения (необязательно)</label>
+      <input type="text" name="reg_code" value="{{ reg_code }}" placeholder="например, ent2027">
+      <div class="small muted">Если задан, без него зарегистрироваться нельзя — так в систему не попадут посторонние.</div></div>
+    <div><label>Название группы</label><input type="text" name="reg_group" value="{{ reg_group }}"></div>
+  </div>
+  <p class="small muted">Ученики — несовершеннолетние. При регистрации они подтверждают согласие на обработку персональных данных
+    (ФИО и класс) с ведома родителей. Уточните порядок согласия с юристом организации.</p>
+  <p><button>Сохранить</button></p>
+  {% if reg_open %}<p class="small">Ссылка для учеников: <code>{{ request.base_url }}register</code></p>{% endif %}
+</form>
+{% endblock %}

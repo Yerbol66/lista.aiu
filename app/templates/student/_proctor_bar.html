@@ -1,0 +1,9 @@
+{# Полоса контроля над вопросом. Ожидает att. #}
+{% set t = att.test %}
+{% if t.proctored %}
+  <div class="small muted noprint" style="margin:-6px 0 10px">🔒 Ведётся контроль: переход в другие окна и вкладки фиксируется{% if t.require_fullscreen %}, тест — в полноэкранном режиме{% endif %}.</div>
+  {% set warn = t.proctor_mode in ('warn', 'finish') and att.violations > 0 %}
+  <div id="pwarn" class="flash warn" {{ '' if warn else 'hidden' }}>
+    {% if warn %}Зафиксирован уход со страницы теста. Нарушений: {{ att.violations }}{% if t.proctor_mode == 'finish' %} из {{ t.proctor_limit }}. При {{ t.proctor_limit }} тест будет завершён автоматически.{% else %}. Преподаватель видит все нарушения.{% endif %}{% endif %}
+  </div>
+{% endif %}

@@ -1,0 +1,508 @@
+<topic>Числа
+<question>Найдите НОД чисел {a} и {b}.
+<vars>g = choice([4, 6, 8, 9, 12, 15]); m = randint(2, 9); n = randint(2, 9)
+require m != n and gcd(m, n) == 1
+a = g*m; b = g*n
+<variant>{g}
+<variant>{lcm(a, b)}
+<variant>{2*g}
+<variant>{g*min(m, n)}
+<variant>{g + 1}
+<solution>{a} = {g}·{m}, {b} = {g}·{n}, а числа {m} и {n} взаимно просты. Поэтому НОД({a}, {b}) = {g}.
+<question>Значение выражения $\dfrac{2}{3} + \dfrac{3}{4}$ равно
+<variant>$\dfrac{17}{12}$
+<variant>$\dfrac{5}{7}$
+<variant>$\dfrac{5}{12}$
+<variant>$\dfrac{6}{12}$
+<variant>$\dfrac{13}{12}$
+<solution>Общий знаменатель 12: $\dfrac{8}{12} + \dfrac{9}{12} = \dfrac{17}{12}$.
+<question>Цена товара {p} тг. Её снизили на {k}%. Какой стала цена?
+<vars>p = choice([2000, 2400, 3000, 4500, 5000, 8000]); k = choice([10, 15, 20, 25, 30, 40])
+<variant>{p*(100 - k)//100} тг
+<variant>{p - k} тг
+<variant>{p*k//100} тг
+<variant>{p*(100 + k)//100} тг
+<variant>{p - 10*k} тг
+<solution>Новая цена составляет {100 - k}% от старой: {p}·{100 - k}/100 = {p*(100 - k)//100} тг.
+<question>Сколько натуральных делителей у числа 36?
+<variant>9
+<variant>8
+<variant>6
+<variant>12
+<variant>7
+<solution>36 = 2²·3², число делителей (2+1)(2+1) = 9: 1, 2, 3, 4, 6, 9, 12, 18, 36.
+<question>Число $\sqrt{50}$ заключено между числами
+<variant>7 и 8
+<variant>6 и 7
+<variant>8 и 9
+<variant>24 и 26
+<variant>5 и 6
+<solution>49 < 50 < 64, значит 7 < √50 < 8.
+<question>Вычислите $2^{{{m}}} \cdot 2^{{{n}}} : 2^{{{k}}}$.
+<vars>m = randint(3, 7); n = randint(2, 6); k = randint(2, 8)
+require 1 <= m + n - k <= 8
+<variant>{2**(m + n - k)}
+<variant>{m + n - k}
+<variant>{2*(m + n - k)}
+<variant>{2**(m*n - k) if m*n - k <= 12 else 2**(m + n)}
+<variant>{2**(m + n - k + 1)}
+<solution>При умножении степеней с одинаковым основанием показатели складываются, при делении — вычитаются: $2^{{{m} + {n} - {k}}} = 2^{{{m + n - k}}} = {2**(m + n - k)}$.
+<multi>Какие из чисел являются простыми?
+<variant+>2
+<variant>9
+<variant+>17
+<variant>21
+<variant+>29
+<variant>1
+<solution>Простое число имеет ровно два делителя. 9 = 3·3, 21 = 3·7, а 1 не является простым.
+<topic>Уравнения
+<question>Решите уравнение ${a}x + {b} = {c}$.
+<vars>x = randint(-9, 9); a = randint(2, 9); b = randint(1, 15)
+require x != 0
+c = a*x + b
+<variant>{x}
+<variant>{-x}
+<variant>{fr(c + b, a)}
+<variant>{c - b}
+<solution>${a}x = {c} - {b} = {c - b}$, откуда $x = {c - b} : {a} = {x}$.
+<question>Найдите сумму корней уравнения $x^2 {'+' if b > 0 else '−'} {abs(b)}x {'+' if c > 0 else '−'} {abs(c)} = 0$.
+<vars>r1 = randint(-7, 7); r2 = randint(-7, 7)
+require r1 != r2 and r1 + r2 != 0 and r1*r2 != 0
+b = -(r1 + r2); c = r1*r2
+require abs(b) != 1
+<variant>{r1 + r2}
+<variant>{b}
+<variant>{c}
+<variant>{r1*r2 + r1 + r2}
+<solution>По теореме Виета сумма корней равна $-b = {r1 + r2}$. (Корни уравнения: {r1} и {r2}.)
+<question>Решите уравнение $\log_2 (x - 1) = 3$.
+<variant>9
+<variant>7
+<variant>8
+<variant>10
+<variant>4
+<solution>$x - 1 = 2^3 = 8$, $x = 9$; при этом $x - 1 > 0$ — условие выполнено.
+<question>Найдите корни уравнения $x^2 - 5x + 6 = 0$.
+<variant>2 и 3
+<variant>−2 и −3
+<variant>1 и 6
+<variant>−1 и 6
+<variant>−2 и 3
+<solution>По теореме Виета: $x_1 + x_2 = 5$, $x_1 x_2 = 6$, значит корни 2 и 3.
+<question>Решите уравнение $\sqrt{x + 3} = x - 3$.
+<variant>6
+<variant>1
+<variant>1 и 6
+<variant>3
+<variant>корней нет
+<solution>Нужно $x - 3 \ge 0$. Возводим в квадрат: $x + 3 = x^2 - 6x + 9$, $x^2 - 7x + 6 = 0$, $x = 1$ или $x = 6$. Условию $x \ge 3$ удовлетворяет только $x = 6$.
+<question>Решите уравнение $\sin x = 0$.
+<variant>$x = \pi n,\ n \in \mathbb{Z}$
+<variant>$x = \frac{\pi}{2} + \pi n,\ n \in \mathbb{Z}$
+<variant>$x = 2\pi n,\ n \in \mathbb{Z}$
+<variant>$x = \frac{\pi}{2} + 2\pi n,\ n \in \mathbb{Z}$
+<variant>$x = \pi + 2\pi n,\ n \in \mathbb{Z}$
+<solution>Синус равен нулю в точках $0, \pm\pi, \pm 2\pi, \dots$, то есть $x = \pi n$.
+<question>Решите уравнение $2^{x + 1} = 16$.
+<variant>3
+<variant>4
+<variant>7
+<variant>15
+<variant>8
+<solution>$16 = 2^4$, значит $x + 1 = 4$, $x = 3$.
+<multi>Какие из чисел являются корнями уравнения $x^3 - 4x = 0$?
+<variant+>0
+<variant+>2
+<variant+>−2
+<variant>4
+<variant>1
+<variant>−4
+<solution>$x(x^2 - 4) = x(x - 2)(x + 2) = 0$, корни: 0, 2, −2.
+<match>Установите соответствие между уравнением и его корнями.
+<pair>$x^2 = 9$ === $\pm 3$
+<pair>$2x - 6 = 0$ === $3$
+<pair>$x^2 - 3x = 0$ === $0;\ 3$
+<pair>$|x| = -3$ === корней нет
+<pair>=== $9$
+<solution>$x^2 = 9 \Rightarrow x = \pm 3$; $2x = 6 \Rightarrow x = 3$; $x(x - 3) = 0 \Rightarrow x = 0$ или $3$; модуль не бывает отрицательным — корней нет.
+<topic>Системы уравнений
+<question>Решите систему уравнений: $\begin{{cases}} x + y = {x + y} \\ x - y = {x - y} \end{{cases}}$
+<vars>x = randint(-5, 7); y = randint(-5, 7)
+require x != y and x != 0 and y != 0
+<variant>({x}; {y})
+<variant>({y}; {x})
+<variant>({x + y}; {x - y})
+<variant>({-x}; {-y})
+<solution>Складываем уравнения: $2x = {2*x}$, $x = {x}$. Тогда $y = {x + y} - {x} = {y}$.
+<question>Решите систему уравнений: $\begin{cases} 2x + y = 7 \\ x - y = 2 \end{cases}$
+<variant>(3; 1)
+<variant>(1; 3)
+<variant>(2; 3)
+<variant>(3; −1)
+<variant>(4; −1)
+<solution>Складываем: $3x = 9$, $x = 3$; $y = x - 2 = 1$.
+<question>При каком значении $a$ система $\begin{cases} x + 2y = 3 \\ 2x + ay = 5 \end{cases}$ не имеет решений?
+<variant>4
+<variant>2
+<variant>−4
+<variant>1
+<variant>5
+<solution>Система не имеет решений, если $\frac{1}{2} = \frac{2}{a} \ne \frac{3}{5}$. Отсюда $a = 4$, и $\frac{1}{2} \ne \frac{3}{5}$ — верно.
+<topic>Неравенства
+<question>Решите неравенство ${a}x - {b} > {c}$.
+<vars>x0 = randint(-6, 6); a = randint(2, 6); b = randint(1, 12)
+require x0 != 0
+c = a*x0 - b
+<variant>$x > {x0}$
+<variant>$x < {x0}$
+<variant>$x > {-x0}$
+<variant>$x \ge {x0}$
+<solution>${a}x > {c} + {b} = {a*x0}$, делим на ${a} > 0$ (знак не меняется): $x > {x0}$.
+<question>Решите неравенство $x^2 - 9 < 0$.
+<variant>$(-3;\ 3)$
+<variant>$(-\infty;\ -3) \cup (3;\ +\infty)$
+<variant>$(-\infty;\ 3)$
+<variant>$(-9;\ 9)$
+<variant>$(0;\ 3)$
+<solution>$(x - 3)(x + 3) < 0$ — между корнями: $-3 < x < 3$.
+<question>Решите неравенство $\left(\frac{1}{2}\right)^x > 4$.
+<variant>$x < -2$
+<variant>$x > -2$
+<variant>$x > 2$
+<variant>$x < 2$
+<variant>$x < 4$
+<solution>$\left(\frac{1}{2}\right)^x = 2^{-x} > 2^2$, основание больше 1, поэтому $-x > 2$, $x < -2$.
+<question>Найдите наименьшее целое решение неравенства $3x - 7 > 5$.
+<variant>5
+<variant>4
+<variant>3
+<variant>6
+<variant>−4
+<solution>$3x > 12$, $x > 4$; наименьшее целое — 5.
+<multi>Какие из неравенств верны при $x = -3$?
+<variant+>$x^2 > 5$
+<variant+>$x + 4 > 0$
+<variant>$2x > -5$
+<variant>$|x| < 3$
+<variant+>$x^3 < 0$
+<variant>$\frac{1}{x} > 0$
+<solution>$9 > 5$ — да; $1 > 0$ — да; $-6 > -5$ — нет; $3 < 3$ — нет; $-27 < 0$ — да; $-\frac{1}{3} > 0$ — нет.
+<topic>Системы неравенств
+<question>Решите систему неравенств $\begin{cases} x + 2 > 0 \\ 5 - x \ge 0 \end{cases}$
+<variant>$(-2;\ 5]$
+<variant>$[-2;\ 5)$
+<variant>$(-\infty;\ 5]$
+<variant>$(-2;\ +\infty)$
+<variant>$(2;\ 5]$
+<solution>$x > -2$ и $x \le 5$, то есть $-2 < x \le 5$.
+<question>Сколько целых решений имеет система неравенств $\begin{{cases}} x > {a} \\ x \le {b} \end{{cases}}$?
+<vars>a = randint(-6, 3); b = a + randint(2, 8)
+<variant>{b - a}
+<variant>{b - a + 1}
+<variant>{b - a - 1}
+<variant>{abs(a) + abs(b)}
+<solution>Целые числа от {a + 1} до {b} включительно: их {b} − {a} = {b - a}.
+<question>Найдите множество решений системы $\begin{cases} x^2 \le 4 \\ x > 0 \end{cases}$
+<variant>$(0;\ 2]$
+<variant>$[-2;\ 2]$
+<variant>$(0;\ 4]$
+<variant>$[0;\ 2]$
+<variant>$(2;\ +\infty)$
+<solution>$x^2 \le 4 \iff -2 \le x \le 2$; вместе с $x > 0$ получаем $0 < x \le 2$.
+<topic>Последовательности
+<question>В арифметической прогрессии $a_1 = {a1}$, $d = {d}$. Найдите $a_{{{n}}}$.
+<vars>a1 = randint(-5, 10); d = choice([-4, -3, -2, 2, 3, 4, 5]); n = randint(8, 20)
+<variant>{a1 + (n - 1)*d}
+<variant>{a1 + n*d}
+<variant>{n*d}
+<variant>{a1 + (n - 2)*d}
+<solution>$a_n = a_1 + (n - 1)d = {a1} + {n - 1}\cdot({d}) = {a1 + (n - 1)*d}$.
+<question>Найдите сумму первых {n} членов геометрической прогрессии, если $b_1 = {b1}$, $q = {q}$.
+<vars>b1 = choice([1, 2, 3]); q = choice([2, 3]); n = randint(4, 6)
+<variant>{b1*(q**n - 1)//(q - 1)}
+<variant>{b1*q**(n - 1)}
+<variant>{b1*q**n}
+<variant>{b1*(q**(n + 1) - 1)//(q - 1)}
+<solution>$S_n = \dfrac{{b_1(q^n - 1)}}{{q - 1}} = \dfrac{{{b1}\cdot({q}^{{{n}}} - 1)}}{{{q} - 1}} = {b1*(q**n - 1)//(q - 1)}$.
+<question>Последовательность $2,\ 6,\ 18,\ 54,\ \dots$ является
+<variant>геометрической прогрессией со знаменателем 3
+<variant>арифметической прогрессией с разностью 4
+<variant>арифметической прогрессией с разностью 3
+<variant>геометрической прогрессией со знаменателем 4
+<variant>не является прогрессией
+<solution>Каждый член в 3 раза больше предыдущего: 6 : 2 = 18 : 6 = 54 : 18 = 3.
+<question>Найдите сумму бесконечно убывающей геометрической прогрессии $8,\ 4,\ 2,\ 1,\ \dots$
+<variant>16
+<variant>15
+<variant>32
+<variant>12
+<variant>∞
+<solution>$b_1 = 8$, $q = \frac{1}{2}$, $S = \dfrac{b_1}{1 - q} = \dfrac{8}{1/2} = 16$.
+<match>Установите соответствие между последовательностью и её следующим членом.
+<pair>$3,\ 7,\ 11,\ \dots$ === 15
+<pair>$2,\ 6,\ 18,\ \dots$ === 54
+<pair>$81,\ 27,\ 9,\ \dots$ === 3
+<pair>$1,\ 4,\ 9,\ 16,\ \dots$ === 25
+<pair>=== 22
+<solution>Арифметическая с $d = 4$; геометрическая с $q = 3$; геометрическая с $q = \frac{1}{3}$; квадраты натуральных чисел.
+<topic>Математическое моделирование и анализ
+<question>Найдите $f'({x0})$, если $f(x) = {a}x^2 {'+' if b > 0 else '−'} {abs(b)}x$.
+<vars>a = randint(2, 6); b = randint(-9, 9); x0 = randint(-4, 5)
+require b != 0 and abs(b) != 1 and x0 != 0
+<variant>{2*a*x0 + b}
+<variant>{a*x0*x0 + b*x0}
+<variant>{2*a*x0}
+<variant>{a*x0 + b}
+<solution>$f'(x) = {2*a}x {'+' if b > 0 else '−'} {abs(b)}$, $f'({x0}) = {2*a}\cdot({x0}) {'+' if b > 0 else '−'} {abs(b)} = {2*a*x0 + b}$.
+<question>Найдите производную функции $f(x) = x^3 - 2x$.
+<variant>$3x^2 - 2$
+<variant>$3x^2 - 2x$
+<variant>$x^2 - 2$
+<variant>$3x - 2$
+<variant>$\frac{x^4}{4} - x^2$
+<solution>$(x^3)' = 3x^2$, $(2x)' = 2$, поэтому $f'(x) = 3x^2 - 2$.
+<question>Найдите наибольшее значение функции $y = -x^2 + 4x + 1$.
+<variant>5
+<variant>1
+<variant>4
+<variant>9
+<variant>2
+<solution>Вершина параболы: $x_0 = -\frac{4}{2\cdot(-1)} = 2$, $y(2) = -4 + 8 + 1 = 5$. Ветви вниз, поэтому это наибольшее значение.
+<question>Велосипедист проехал 36 км за 3 ч. За сколько часов он проедет 60 км с той же скоростью?
+<variant>5 ч
+<variant>4 ч
+<variant>6 ч
+<variant>20 ч
+<variant>4,5 ч
+<solution>Скорость 36 : 3 = 12 км/ч, время 60 : 12 = 5 ч.
+<question>Найдите первообразную функции $f(x) = 2x$.
+<variant>$x^2 + C$
+<variant>$2 + C$
+<variant>$2x^2 + C$
+<variant>$\frac{x^2}{2} + C$
+<variant>$x + C$
+<solution>$(x^2)' = 2x$, поэтому $F(x) = x^2 + C$.
+<question>Из {n} учеников {k} занимаются спортом. Какой процент учеников занимается спортом?
+<vars>n = choice([20, 25, 40, 50]); p = choice([20, 40, 60, 80]); k = n*p//100
+<variant>{p}%
+<variant>{k}%
+<variant>{100 - p}%
+<variant>{p//2}%
+<solution>{k} : {n} · 100% = {p}%.
+<multi>Какие из функций возрастают на всей числовой прямой?
+<variant+>$y = 2x + 1$
+<variant+>$y = x^3$
+<variant+>$y = 2^x$
+<variant>$y = x^2$
+<variant>$y = -x$
+<variant>$y = \cos x$
+<solution>$2x + 1$ — линейная с положительным угловым коэффициентом; $x^3$ и $2^x$ возрастают всюду. $x^2$ убывает при $x < 0$, $-x$ убывает, $\cos x$ — периодическая.
+<match>Установите соответствие между функцией и её производной.
+<pair>$x^2$ === $2x$
+<pair>$\sin x$ === $\cos x$
+<pair>$e^x$ === $e^x$
+<pair>$\ln x$ === $\frac{1}{x}$
+<pair>=== $-\sin x$
+<solution>Табличные производные: $(x^2)' = 2x$, $(\sin x)' = \cos x$, $(e^x)' = e^x$, $(\ln x)' = \frac{1}{x}$.
+<context>Стоимость поездки на такси складывается из платы за посадку 400 тг и 120 тг за каждый километр пути. Пусть $x$ — длина поездки в километрах, $y$ — её стоимость в тенге.
+<question>Какой формулой задаётся зависимость $y$ от $x$?
+<variant>$y = 120x + 400$
+<variant>$y = 400x + 120$
+<variant>$y = 520x$
+<variant>$y = 120x - 400$
+<variant>$y = 120(x + 400)$
+<solution>Постоянная часть — 400 тг, плюс 120 тг за каждый из $x$ километров: $y = 120x + 400$.
+<question>Сколько стоит поездка длиной 15 км?
+<variant>2 200 тг
+<variant>1 800 тг
+<variant>2 000 тг
+<variant>6 120 тг
+<variant>2 600 тг
+<solution>$y = 120 \cdot 15 + 400 = 1800 + 400 = 2200$ тг.
+<question>На какое наибольшее расстояние можно уехать, имея 3 280 тг?
+<variant>24 км
+<variant>27 км
+<variant>23 км
+<variant>20 км
+<variant>32 км
+<solution>$120x + 400 = 3280$, $120x = 2880$, $x = 24$ км.
+<endcontext>
+<context>Результаты пробного теста десяти учеников (в баллах): 12, 14, 15, 15, 15, 18, 22, 24, 25, 30.
+<question>Найдите среднее арифметическое результатов.
+<variant>19
+<variant>18
+<variant>20
+<variant>16,5
+<variant>15
+<solution>Сумма баллов: 12 + 14 + 15 + 15 + 15 + 18 + 22 + 24 + 25 + 30 = 190; среднее 190 : 10 = 19.
+<question>Найдите медиану результатов.
+<variant>16,5
+<variant>15
+<variant>18
+<variant>19
+<variant>17
+<solution>Чисел 10, медиана — среднее 5-го и 6-го: (15 + 18) : 2 = 16,5.
+<question>Найдите моду и размах результатов.
+<variant>мода 15, размах 18
+<variant>мода 18, размах 15
+<variant>мода 15, размах 30
+<variant>мода 19, размах 18
+<variant>мода 16,5, размах 18
+<solution>Чаще всего (3 раза) встречается 15 — это мода; размах 30 − 12 = 18.
+<endcontext>
+<topic>Планиметрия
+<question>Катеты прямоугольного треугольника равны {a} и {b}. Найдите гипотенузу.
+<vars>t = choice([(3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10), (7, 24, 25)]); m = choice([1, 2])
+a = t[0]*m; b = t[1]*m; c = t[2]*m
+<variant>{c}
+<variant>{a + b}
+<variant>{b - a}
+<variant>{sq(b*b - a*a)}
+<solution>По теореме Пифагора $c = \sqrt{{{a}^2 + {b}^2}} = \sqrt{{{a*a + b*b}}} = {c}$.
+<question>Найдите площадь круга радиуса 5.
+<variant>$25\pi$
+<variant>$10\pi$
+<variant>$5\pi$
+<variant>$50\pi$
+<variant>$100\pi$
+<solution>$S = \pi r^2 = 25\pi$.
+<question>В треугольнике два угла равны {A}° и {B}°. Найдите третий угол.
+<vars>A = randint(30, 80); B = randint(30, 80)
+require A + B < 170 and A != B
+<variant>{180 - A - B}°
+<variant>{A + B}°
+<variant>{360 - A - B}°
+<variant>{abs(90 - A)}°
+<solution>Сумма углов треугольника 180°: 180° − {A}° − {B}° = {180 - A - B}°.
+<question>Найдите площадь ромба с диагоналями 6 и 8.
+<variant>24
+<variant>48
+<variant>14
+<variant>28
+<variant>12
+<solution>$S = \frac{d_1 d_2}{2} = \frac{6 \cdot 8}{2} = 24$.
+<question>Найдите сумму внутренних углов выпуклого шестиугольника.
+<variant>720°
+<variant>540°
+<variant>900°
+<variant>360°
+<variant>1080°
+<solution>Сумма углов $n$-угольника $180°(n - 2) = 180° \cdot 4 = 720°$.
+<question>Вписанный угол опирается на дугу 100°. Найдите этот угол.
+<variant>50°
+<variant>100°
+<variant>200°
+<variant>80°
+<variant>130°
+<solution>Вписанный угол равен половине дуги, на которую опирается: 100° : 2 = 50°.
+<multi>Какие утверждения верны для любого параллелограмма?
+<variant+>противоположные стороны равны
+<variant+>диагонали точкой пересечения делятся пополам
+<variant+>сумма соседних углов равна 180°
+<variant>диагонали равны
+<variant>диагонали перпендикулярны
+<variant>все углы прямые
+<solution>Первые три — свойства любого параллелограмма. Равные диагонали — у прямоугольника, перпендикулярные — у ромба, прямые углы — у прямоугольника.
+<match>Установите соответствие между фигурой и формулой её площади.
+<pair>квадрат со стороной $a$ === $a^2$
+<pair>треугольник с основанием $a$ и высотой $h$ === $\frac{1}{2}ah$
+<pair>круг радиуса $r$ === $\pi r^2$
+<pair>трапеция с основаниями $a$, $b$ и высотой $h$ === $\frac{a + b}{2}h$
+<pair>=== $2\pi r$
+<solution>$2\pi r$ — это длина окружности, а не площадь.
+<topic>Стереометрия
+<question>Найдите объём куба с ребром {a}.
+<vars>a = randint(2, 9)
+<variant>{a**3}
+<variant>{6*a*a}
+<variant>{a*a}
+<variant>{12*a}
+<solution>$V = a^3 = {a}^3 = {a**3}$.
+<question>Найдите объём цилиндра с радиусом основания 3 и высотой 4.
+<variant>$36\pi$
+<variant>$12\pi$
+<variant>$24\pi$
+<variant>$48\pi$
+<variant>$9\pi$
+<solution>$V = \pi r^2 h = \pi \cdot 9 \cdot 4 = 36\pi$.
+<question>Сколько рёбер у треугольной призмы?
+<variant>9
+<variant>6
+<variant>12
+<variant>5
+<variant>8
+<solution>По 3 ребра у каждого из двух оснований и 3 боковых ребра: 3 + 3 + 3 = 9.
+<question>Найдите объём шара радиуса 3.
+<variant>$36\pi$
+<variant>$12\pi$
+<variant>$27\pi$
+<variant>$108\pi$
+<variant>$9\pi$
+<solution>$V = \frac{4}{3}\pi R^3 = \frac{4}{3}\pi \cdot 27 = 36\pi$.
+<question>Найдите диагональ куба с ребром 2.
+<variant>$2\sqrt{3}$
+<variant>$2\sqrt{2}$
+<variant>$4$
+<variant>$\sqrt{6}$
+<variant>$6$
+<solution>$d = a\sqrt{3} = 2\sqrt{3}$.
+<match>Установите соответствие между телом и формулой его объёма.
+<pair>куб с ребром $a$ === $a^3$
+<pair>цилиндр с радиусом $r$ и высотой $h$ === $\pi r^2 h$
+<pair>конус с радиусом $r$ и высотой $h$ === $\frac{1}{3}\pi r^2 h$
+<pair>шар радиуса $R$ === $\frac{4}{3}\pi R^3$
+<pair>=== $4\pi R^2$
+<solution>$4\pi R^2$ — площадь поверхности шара, а не объём.
+<topic>Векторы и преобразования в пространстве
+<question>Найдите скалярное произведение векторов $\vec a({x1};\ {y1};\ {z1})$ и $\vec b({x2};\ {y2};\ {z2})$.
+<vars>x1 = randint(-4, 5); y1 = randint(-4, 5); z1 = randint(-4, 5); x2 = randint(-4, 5); y2 = randint(-4, 5); z2 = randint(-4, 5)
+require z1*z2 != 0
+<variant>{x1*x2 + y1*y2 + z1*z2}
+<variant>{x1*x2 + y1*y2 - z1*z2}
+<variant>{x1 + x2 + y1 + y2 + z1 + z2}
+<variant>{x1*y2 - x2*y1}
+<solution>$\vec a \cdot \vec b = x_1x_2 + y_1y_2 + z_1z_2 = {x1*x2} + ({y1*y2}) + ({z1*z2}) = {x1*x2 + y1*y2 + z1*z2}$.
+<question>Найдите длину вектора $\vec a({p};\ {q};\ {r})$.
+<vars>p = randint(-4, 4); q = randint(-4, 4); r = randint(-4, 4)
+require p*q*r != 0
+<variant>{sq(p*p + q*q + r*r)}
+<variant>{abs(p) + abs(q) + abs(r)}
+<variant>{p*p + q*q + r*r}
+<variant>{sq(p*p + q*q)}
+<solution>$|\vec a| = \sqrt{{({p})^2 + ({q})^2 + ({r})^2}} = \sqrt{{{p*p + q*q + r*r}}}$ = {sq(p*p + q*q + r*r)}.
+<question>Найдите точку, симметричную точке $A(2;\ -3;\ 5)$ относительно начала координат.
+<variant>$(-2;\ 3;\ -5)$
+<variant>$(2;\ 3;\ 5)$
+<variant>$(-2;\ -3;\ 5)$
+<variant>$(2;\ -3;\ -5)$
+<variant>$(5;\ -3;\ 2)$
+<solution>При симметрии относительно начала координат все координаты меняют знак.
+<question>При каком значении $m$ векторы $\vec a(2;\ m;\ 1)$ и $\vec b(1;\ 2;\ -4)$ перпендикулярны?
+<variant>1
+<variant>−1
+<variant>2
+<variant>3
+<variant>0
+<solution>Скалярное произведение равно нулю: $2 + 2m - 4 = 0$, $m = 1$.
+<question>Найдите координаты середины отрезка $AB$, если $A(1;\ 2;\ 3)$, $B(3;\ 4;\ -1)$.
+<variant>$(2;\ 3;\ 1)$
+<variant>$(4;\ 6;\ 2)$
+<variant>$(1;\ 1;\ -2)$
+<variant>$(2;\ 3;\ 2)$
+<variant>$(-1;\ -1;\ 2)$
+<solution>Координаты середины — полусуммы координат концов: $\left(\frac{1+3}{2};\ \frac{2+4}{2};\ \frac{3-1}{2}\right) = (2;\ 3;\ 1)$.
+<multi>Какие из векторов коллинеарны вектору $\vec a(2;\ -1;\ 3)$?
+<variant+>$(4;\ -2;\ 6)$
+<variant+>$(-2;\ 1;\ -3)$
+<variant+>$(1;\ -0{,}5;\ 1{,}5)$
+<variant>$(2;\ 1;\ 3)$
+<variant>$(6;\ -3;\ 8)$
+<variant>$(-4;\ 2;\ 6)$
+<solution>Коллинеарные векторы пропорциональны: $(4; -2; 6) = 2\vec a$, $(-2; 1; -3) = -\vec a$, $(1; -0{,}5; 1{,}5) = \frac{1}{2}\vec a$. У остальных отношения координат разные.
+<match>Установите соответствие между вектором и его длиной.
+<pair>$(3;\ 4;\ 0)$ === 5
+<pair>$(1;\ 2;\ 2)$ === 3
+<pair>$(2;\ 3;\ 6)$ === 7
+<pair>$(1;\ 1;\ 1)$ === $\sqrt{3}$
+<pair>=== 9
+<solution>$\sqrt{9 + 16} = 5$; $\sqrt{1 + 4 + 4} = 3$; $\sqrt{4 + 9 + 36} = 7$; $\sqrt{1 + 1 + 1} = \sqrt{3}$.

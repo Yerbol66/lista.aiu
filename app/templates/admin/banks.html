@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Банки вопросов</h1>
+<div class="grid g2">
+  <div>
+    {% if rows %}
+    <div class="tablewrap"><table>
+      <tr><th>Название</th><th class="num">Вопросов</th><th>Создан</th></tr>
+      {% for b, n in rows %}
+      <tr><td><a href="/admin/banks/{{ b.id }}"><b>{{ b.title }}</b></a>
+        {% if b.description %}<div class="muted small">{{ b.description }}</div>{% endif %}</td>
+        <td class="num">{{ n }}</td><td class="small">{{ b.created_at|dt("%d.%m.%Y") }}</td></tr>
+      {% endfor %}
+    </table></div>
+    {% else %}<div class="card muted">Банков пока нет — создайте первый.</div>{% endif %}
+  </div>
+  <div class="card">
+    <h3>Новый банк</h3>
+    <form method="post" action="/admin/banks">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Название</label><input type="text" name="title" required placeholder="Напр.: CM 3305 Вычислительная математика">
+      <label>Описание</label><input type="text" name="description" placeholder="Необязательно">
+      <p><button>Создать</button></p>
+    </form>
+  </div>
+</div>
+{% endblock %}

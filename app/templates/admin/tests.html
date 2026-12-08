@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row"><h1 style="margin:0">Тесты</h1><a class="btn right" href="/admin/tests/new">+ Новый тест</a></div>
+{% if tests %}
+<div class="tablewrap" style="margin-top:14px"><table>
+  <tr><th>Название</th><th>Режим</th><th>Банк / тема</th><th class="num">Вопр.</th><th class="num">Время</th>
+    <th>Группы</th><th class="num">Попыток</th><th>Статус</th><th></th></tr>
+  {% for t in tests %}
+  <tr>
+    <td><b>{{ t.title }}</b>{% if t.proctored %} <span title="ведётся контроль">🔒</span>{% endif %}{% if t.is_ent %} <span class="badge type">пробное ЕНТ</span>{% endif %}{% if t.require_seb %} <span class="badge blue" title="только Safe Exam Browser">SEB</span>{% endif %}{% if t.question_time %} <span class="badge" title="время на вопрос">{{ t.question_time }} с/вопр.</span>{% endif %}{% if t.access_code %}<div class="small muted">код: <code>{{ t.access_code }}</code></div>{% endif %}</td>
+    <td><span class="badge {{ 'blue' if t.is_training else 'warn' }}">{{ 'обучение' if t.is_training else 'контроль' }}</span></td>
+    <td class="small">{{ t.bank.title }}{% if t.topic %}<br><span class="muted">{{ t.topic }}</span>{% endif %}</td>
+    <td class="num">{% if t.is_ent %}40{% else %}{{ [t.num_questions, pools[t.id]]|min }}{% if pools[t.id] < t.num_questions %} <span class="muted small" title="в банке меньше вопросов">из {{ pools[t.id] }}</span>{% endif %}{% endif %}</td>
+    <td class="num">{{ (t.time_limit ~ ' мин') if t.time_limit else '—' }}</td>
+    <td class="small">{{ t.groups or 'все' }}{% if t.students %}<br><span class="badge blue" title="{{ t.students|map(attribute='full_name')|join(', ') }}">отмечено {{ t.students|length }} студ.</span>{% endif %}</td>
+    <td class="num"><a href="/admin/tests/{{ t.id }}/results">{{ counts.get(t.id, 0) }}</a></td>
+    <td><form class="inline" method="post" action="/admin/tests/{{ t.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="sm {{ '' if t.is_active else 'sec' }}" title="Нажмите, чтобы {{ 'закрыть' if t.is_active else 'открыть' }}">{{ 'открыт' if t.is_active else 'закрыт' }}</button></form></td>
+    <td class="small" style="white-space:nowrap"><a href="/admin/tests/{{ t.id }}/results">результаты</a> · <a href="/admin/tests/{{ t.id }}/edit">настройки</a></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<div class="card muted" style="margin-top:14px">Тестов пока нет.</div>{% endif %}
+{% endblock %}

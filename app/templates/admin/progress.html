@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="get" class="row" style="margin-bottom:12px">
+  <h1 style="margin:0">Прогресс учеников</h1>
+  <select name="group" class="right" style="width:220px" onchange="this.form.submit()">
+    <option value="">Все группы</option>{% for g in groups %}<option {{ 'selected' if g == group }}>{{ g }}</option>{% endfor %}
+  </select>
+</form>
+<p class="muted small">Активность в тренажёре и результаты пробных ЕНТ. Нажмите на ФИО, чтобы увидеть темы ученика.</p>
+{% if rows %}
+<div class="tablewrap"><table>
+  <tr><th>ФИО</th><th>Группа</th><th class="num">Решено</th><th class="num">За 7 дней</th><th class="num">Точность</th>
+    <th>Последнее занятие</th><th class="num">Пробные ЕНТ</th><th class="num">Лучший</th><th class="num">Последний</th><th>Слабая тема</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td><a href="/admin/progress/{{ r.u.id }}">{{ r.u.full_name }}</a></td><td>{{ r.u.group_name }}</td>
+    <td class="num">{{ r.ov.solved }}</td><td class="num">{{ r.ov.week }}</td>
+    <td class="num">{{ (r.ov.acc ~ '%') if r.ov.acc is not none else '—' }}</td>
+    <td class="small">{{ r.ov.last|dt }}</td>
+    <td class="num">{{ r.mocks|length or '' }}</td>
+    <td class="num">{{ r.best if r.best is not none else '' }}</td><td class="num">{{ r.lastmock if r.lastmock is not none else '' }}</td>
+    <td class="small">{{ r.weak or '' }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<div class="card muted">Учеников нет.</div>{% endif %}
+{% endblock %}
